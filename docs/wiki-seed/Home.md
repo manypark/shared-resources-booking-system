@@ -1,19 +1,18 @@
-# ResourceHub Wiki
+# ResourceHub - Documentation Index
 
-## Product
-- [Product Overview](Product-Overview)
-- [Problem Analysis](Problem-Analysis)
-- [User Stories](User-Stories)
-- [Domain Glossary](Domain-Glossary)
+This folder keeps internal Markdown reference documents in the repository. They are versioned with the code and are **not** intended to be published as a GitHub Wiki.
+
+## Product and requirements
+- [Product Overview](Product-Overview.md)
+- [Problem Analysis](Problem-Analysis.md)
+- [User Stories](User-Stories.md)
+- [Domain Glossary](Domain-Glossary.md)
 
 ## Engineering
-- [Architecture Overview](Architecture-Overview)
-- [ADR Template](../decisions/ADR-template.md)
-- [Testing Strategy](Testing-Strategy)
-- [API Contract](API-Contract)
-- [Setup Guide](Setup-Guide)
+- [Architecture Overview](Architecture-Overview.md)
+- [API Contract](API-Contract.md)
+- [Testing Strategy](Testing-Strategy.md)
+- [Setup Guide](Setup-Guide.md)
 
-## Project status
-Current stage: Day 1 - Problem Analysis.
-
-> These Markdown pages are staged in `docs/wiki-seed/` for review and later copying into the repository's GitHub Wiki. They are not yet published as Wiki pages.
+## Source of truth
+The detailed functional analysis is maintained at `docs/analysis/problem-analysis.md`; unresolved product decisions are in `docs/analysis/open-decisions.md`; screen definitions are in `docs/design/ui-screens.md`.
