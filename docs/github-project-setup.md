@@ -26,7 +26,7 @@ Priorities:
 - P0: reservation creation and concurrency consistency (US-04).
 - P1: registration/session, resource browsing/availability, reservation history/cancellation, profile and admin resource management.
 - P2: UX polish and documentation refinements.
-- P3: future ideas outside the MVP.
+- P3: future ideas outside MVP.
 
 ## 3. Create views
 
@@ -39,18 +39,26 @@ Show Priority, Work Type, Area, Estimate and Iteration fields.
 ## 4. Add issues to the project
 
 - Epic: #1
-- Stories: #2–#8 and the new stories linked from [backlog index](github-backlog-index.md).
-- Tasks: all open `[TASK]` Issues listed in the backlog index.
+- Stories: #2–#8, #39 and #40.
+- Day 1 analysis/review tasks: #37 and #38.
+- Technical tasks: all open task Issues listed in [backlog index](github-backlog-index.md).
 - Exclude #21, which is closed as a duplicate of #20.
 
 ## 5. Link story/task hierarchy
 
-Use GitHub's native Add sub-issue action where available. Task-to-story links are also written in each task body and the backlog index. Link each story to Epic #1 if the UI supports it.
+Use GitHub's native **Add sub-issue** action where available. Task-to-story mappings are maintained in each Task body and the backlog index. Add each story as a child/sub-issue of Epic #1 if the UI supports the hierarchy.
 
-## 6. Operating rules
+## 6. Suggested initial status
 
-- Move an Issue to In Progress only when work starts.
+- Epic #1: Ready for final product decisions.
+- Stories: Backlog.
+- #37 and #38: In Progress while the final decisions and screens are reviewed.
+- Technical tasks: Backlog until design is accepted.
+
+## 7. Operating rules
+
+- Move an Issue to In Progress only when work actually starts.
 - Move it to In Review when a PR is ready.
 - Close it only when acceptance/completion criteria are met.
 - Record scope changes as Issues, not silent scope expansion.
-- Link Pull Requests with `Closes #<number>` when the PR fully satisfies an Issue.
+- Link Pull Requests with `Closes #<number>` when the PR fully satisfies the Issue.
