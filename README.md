@@ -1,6 +1,8 @@
 # ResourceHub - Shared Resources Booking System
 
-ResourceHub is a learning project built as a **single monorepo** with a Flutter mobile client, a NestJS API and one PostgreSQL database. It helps members of one organization discover shared resources and reserve time slots while preventing overlapping reservations.
+ResourceHub is the first project in a learning portfolio of 10 microprojects. The entire portfolio will live in **one GitHub monorepo**; no new repository will be created for another microproject or to separate a frontend from its backend.
+
+ResourceHub uses a Flutter mobile client, a NestJS API and one PostgreSQL database. It helps members of one organization discover shared resources and reserve time slots while preventing overlapping reservations.
 
 ## Current product scope
 
@@ -27,8 +29,8 @@ ResourceHub is a learning project built as a **single monorepo** with a Flutter 
 
 ```text
 apps/
-  mobile/       # Flutter app
-  api/          # NestJS API
+  mobile/       # ResourceHub Flutter app
+  api/          # ResourceHub NestJS API
 docs/
   analysis/     # Product analysis and requirements
   design/       # UI screen specification
@@ -37,6 +39,8 @@ docs/
 .github/
   ISSUE_TEMPLATE/
 ```
+
+For each subsequent microproject, add isolated frontend/backend folders within this repository and keep its documentation under `docs/`. Do not create another repository.
 
 All documentation is maintained as version-controlled files under `docs/`. **We will not use or publish a GitHub Wiki.**
 
@@ -51,6 +55,7 @@ GitHub Projects v2 and native sub-issue relationships must be configured through
 ## Documentation
 
 - [Functional analysis](docs/analysis/problem-analysis.md)
+- [Open product decisions](docs/analysis/open-decisions.md)
 - [Screen specification](docs/design/ui-screens.md)
 - [ADR template](docs/decisions/ADR-template.md)
 - [Backlog index](docs/github-backlog-index.md)
