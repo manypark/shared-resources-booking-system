@@ -131,6 +131,9 @@ El diseño inicial usa intervalos semiabiertos `[start, end)`, lo que permite re
 - Requisito recibido: el JWT tendrá una vida de 2 días; al expirar, se utilizará el refresh token para obtener uno nuevo.
 - Si falla la renovación por cualquier motivo (incluida falta de conectividad o una interrupción de la aplicación), la sesión local se elimina y el usuario se redirige al login.
 - Flutter debe centralizar la renovación de tokens para evitar que varias peticiones disparen refresh concurrentes.
+- Antes de iniciar el refresh, la app registra de forma persistente que hay una renovación en curso; al completarse correctamente guarda los nuevos tokens y limpia la marca.
+- Si el proceso de la app es terminado por el sistema operativo durante el refresh, al siguiente inicio la presencia de esa marca indica una renovación incompleta: se limpian tokens y se redirige al login. La app no puede ejecutar código de logout mientras el proceso está terminado.
+- Ante cualquier error de refresh mientras la app está activa, se limpian los tokens locales y se redirige al login.
 - Los tokens deben almacenarse en almacenamiento seguro del dispositivo.
 - La duración del refresh token, la rotación, revocación y estrategia ante reutilización de un refresh token quedan pendientes.
 - Nota de seguridad: un access token con vigencia de 2 días tiene una ventana de exposición mayor que un JWT de vida corta. Se conserva como requisito indicado, pero se recomienda reconsiderar la duración antes de producción.
