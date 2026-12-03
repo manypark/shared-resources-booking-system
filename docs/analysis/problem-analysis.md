@@ -1,151 +1,199 @@
-# ResourceHub - Day 1: Problem Analysis
+# ResourceHub - Análisis funcional aprobado (Día 1)
 
-**Status:** Proposed for Product Owner review. Items marked as assumptions require validation.
+**Última actualización:** 2026-12-03  
+**Estado:** Reglas del producto consolidadas; decisiones técnicas y algunas políticas de detalle pendientes.  
+**Repositorio único:** `manypark/shared-resources-booking-system`
 
-## Problem statement
+## 1. Descripción del producto
 
-Members of an organization need to find and reserve shared resources (meeting rooms, equipment, or vehicles) without relying on manual coordination or risking double bookings.
+ResourceHub es una aplicación móvil Flutter respaldada por una API NestJS y una única base de datos PostgreSQL. Permite que usuarios registrados encuentren recursos compartidos y creen reservas dentro de un horario laboral común. Los administradores mantienen el catálogo de recursos y pueden administrar roles de otros usuarios.
 
-**MVP outcome:** an authenticated user can find an active resource, view availability, and create a confirmed reservation. The system guarantees that two confirmed reservations for the same resource cannot overlap.
+El sistema no será multitenant. Todos los usuarios y recursos pertenecen a una única organización/instancia de ResourceHub.
 
-## Actors
+## 2. Actores y permisos
 
-| Actor | Responsibility |
+| Capacidad | USER | ADMIN |
+|---|---:|---:|
+| Registrarse e iniciar sesión | Sí | Sí |
+| Consultar/editar su propio perfil | Sí | Sí |
+| Consultar recursos activos | Sí | Sí |
+| Crear y consultar sus reservas | Sí | Sí |
+| Cancelar sus propias reservas conforme a la regla de 15 min | Sí | Sí |
+| Cancelar una reserva de otra persona | No | No |
+| Crear/editar/desactivar/eliminar recursos | No | Sí |
+| Consultar recursos activos e inactivos desde el perfil/admin | No | Sí |
+| Cambiar el rol de otra persona | No | Sí |
+| Cambiar su propio rol | No | No |
+
+La autorización se aplica en NestJS. Ocultar botones en Flutter no sustituye las validaciones del backend.
+
+### Registro y roles
+
+- El registro será público.
+- Los datos básicos del perfil se recopilan al registrar la cuenta.
+- El rol no se puede modificar desde el perfil propio después del alta.
+- Un administrador puede cambiar el rol de otro usuario.
+- **Control de seguridad pendiente de confirmación:** no se debe permitir que una persona anónima se autoproclame ADMIN durante el registro. La propuesta segura es registrar cuentas nuevas como USER y permitir que un ADMIN otorgue el rol ADMIN a otra cuenta. Una alternativa sería exigir una invitación/clave de aprovisionamiento de administrador.
+
+## 3. Datos personales del usuario
+
+El perfil contempla:
+
+- Nombre(s)
+- Apellidos
+- Domicilio
+- Teléfono
+- Correo electrónico
+- Departamento (selección de un catálogo controlado)
+- Rol (lectura en el perfil propio; modificable por otro ADMIN)
+
+El correo debe ser único. La autenticación requiere además una contraseña; la contraseña nunca se muestra ni se almacena en texto plano. La pantalla de registro deberá solicitarla y confirmarla.
+
+Cada usuario puede editar su propia información personal, excepto el rol. Un ADMIN puede cambiar el rol de otro usuario, pero no el suyo propio.
+
+La obligatoriedad de domicilio y teléfono queda pendiente de definición; no se asumirá que son opcionales sin validarlo.
+
+## 4. Catálogos controlados
+
+### Categorías de recursos
+- La categoría se elige desde un catálogo; no es texto libre.
+- Cada categoría se asocia a un SVG predefinido (por ejemplo, Sala → SVG de sala; Vehículo → SVG de vehículo).
+- El usuario ADMIN selecciona la categoría; no escribe una categoría arbitraria.
+- El catálogo de categorías será administrado como datos maestros controlados, no como texto libre.
+
+### Departamentos
+- El departamento se selecciona de un catálogo cerrado.
+- Los departamentos serán cargados/administrados manualmente como datos maestros. No habrá campo de texto libre.
+
+La forma definitiva de alta/actualización de ambos catálogos queda pendiente: seed/migración o una herramienta administrativa explícita. No se incluye una pantalla de CRUD de catálogos en el MVP actual.
+
+## 5. Recursos
+
+- Los recursos son dados de alta por un ADMIN.
+- Campos funcionales confirmados: nombre y categoría.
+- Si la categoría es Sala, se muestra un campo de ubicación; la ubicación es opcional. Para las demás categorías no se muestra.
+- No existe campo de capacidad; debe omitirse de pantallas, API, dominio y persistencia.
+- La categoría determina automáticamente el SVG de representación.
+- Un recurso puede estar activo o inactivo. Desactivar un recurso impide nuevas reservas.
+- No se administran periodos de mantenimiento. Cuando el recurso no pueda reservarse, se desactiva.
+- La misma pantalla/formulario se utiliza para crear y editar. En modo edición se precargan datos y aparece una acción de eliminar.
+- El perfil ADMIN incluye un listado de recursos activos e inactivos.
+- La vista de detalle de un recurso que esté inactivo o haya sido eliminado muestra una pantalla de recurso no disponible con un SVG centrado.
+
+### Eliminación y preservación del historial
+
+La eliminación de un recurso no debe romper el historial de reservas ni provocar errores al consultar las reservas del usuario.
+
+**Propuesta técnica:** al crear una reserva, guardar una instantánea inmutable de los datos mínimos de presentación del recurso (nombre, categoría, clave del SVG y ubicación si aplica). Al eliminar físicamente el recurso, la referencia `resource_id` de la reserva puede quedar en `NULL` mediante una FK `ON DELETE SET NULL`; la reserva conserva su instantánea. La lista de reservas debe usar esa instantánea y no depender de que el recurso todavía exista. La consulta de detalle por una referencia antigua devuelve un resultado controlado de recurso no disponible/404, no un error interno.
+
+Esto mantiene la semántica de “recurso huérfano” para el historial sin romper la integridad referencial ni perder la información que el usuario necesita consultar.
+
+## 6. Reservas
+
+### Reglas confirmadas
+1. Toda reserva pertenece a un usuario y a un recurso al momento de su creación.
+2. Se confirma inmediatamente; no existe un usuario aprobador ni un estado pendiente de aprobación.
+3. El usuario que crea una reserva es el único que puede cancelarla. Un ADMIN no puede cancelar reservas ajenas.
+4. La reserva debe comenzar al menos 1 hora después del momento de creación.
+5. La reserva debe programarse como máximo a 15 días en el futuro.
+6. El horario permitido es de lunes a viernes, de 08:00 a 17:00, hora local de la organización.
+7. El intervalo completo debe quedar dentro del horario permitido; por tanto, puede terminar a las 17:00, pero no después.
+8. No se permiten reservas que se solapen para el mismo recurso.
+9. La cancelación solo se permite cuando faltan al menos 15 minutos para el inicio. Dentro de los últimos 15 minutos ya no se puede cancelar.
+10. No hay periodos de mantenimiento. Un recurso indisponible se marca inactivo.
+
+### Restricciones de calendario en Flutter
+Flutter debe deshabilitar fechas no reservables (sábado, domingo, fechas anteriores al mínimo de anticipación y fechas posteriores al horizonte de 15 días) y no ofrecer horas fuera de 08:00–17:00 ni intervalos ocupados. La API debe volver a validar todas las reglas; el cliente no es autoridad de disponibilidad.
+
+### Concurrencia y conflicto
+Si dos solicitudes concurrentes intentan reservar intervalos solapados del mismo recurso:
+- Solo una se confirma.
+- La otra recibe una respuesta de conflicto controlada (HTTP 409).
+- Flutter muestra un mensaje específico indicando que el recurso acaba de ser reservado.
+- La pantalla refresca automáticamente la disponibilidad y representa el intervalo ocupado.
+
+No basta con consultar disponibilidad antes de insertar. La garantía debe protegerse en la base de datos/transacción y verificarse con pruebas de concurrencia.
+
+### Intervalos
+El diseño inicial usa intervalos semiabiertos `[start, end)`, lo que permite reservas consecutivas sin solapamiento (por ejemplo, 10:00–11:00 y 11:00–12:00). La duración mínima y la granularidad de inicio/fin siguen pendientes.
+
+## 7. Tiempo y zona horaria
+
+- Zona de negocio: zona Centro de México, correspondiente a UTC-6 para la ubicación inicial.
+- Identificador recomendado para la aplicación: `America/Mexico_City`.
+- Persistir instantes en UTC y convertir a la zona de negocio al validar calendario/horario y al mostrar datos.
+- Evitar codificar `-06:00` como única regla en todas las capas; utilizar reglas de zona horaria para que el comportamiento sea explícito y mantenible.
+- La ley mexicana establece zonas horarias estándar y limita el horario estacional a municipios de la frontera norte. La sede de operación debe pertenecer a la zona Centro para utilizar `America/Mexico_City`.
+
+## 8. Autenticación y sesión
+
+- Habrá access token JWT y refresh token para USER y ADMIN.
+- Requisito recibido: el JWT tendrá una vida de 2 días; al expirar, se utilizará el refresh token para obtener uno nuevo.
+- Si falla la renovación por cualquier motivo (incluida falta de conectividad o una interrupción de la aplicación), la sesión local se elimina y el usuario se redirige al login.
+- Flutter debe centralizar la renovación de tokens para evitar que varias peticiones disparen refresh concurrentes.
+- Los tokens deben almacenarse en almacenamiento seguro del dispositivo.
+- La duración del refresh token, la rotación, revocación y estrategia ante reutilización de un refresh token quedan pendientes.
+- Nota de seguridad: un access token con vigencia de 2 días tiene una ventana de exposición mayor que un JWT de vida corta. Se conserva como requisito indicado, pero se recomienda reconsiderar la duración antes de producción.
+
+## 9. Experiencia de usuario y errores
+
+### Loading
+No habrá pantallas independientes de carga. Las operaciones asíncronas que bloqueen una acción mostrarán un overlay con animación encima de la pantalla actual. El overlay debe impedir interacciones duplicadas mientras la operación está en curso.
+
+### Toasts
+- Los errores generales utilizarán un mensaje genérico, sin exponer detalles internos ni información sensible.
+- El conflicto de reserva (HTTP 409) es una excepción: mostrar mensaje específico, por ejemplo, “Este horario acaba de ser reservado. Actualizamos la disponibilidad”, y refrescar la pantalla.
+- Si el refresh token falla, limpiar sesión y redirigir al login; no se mantiene una sesión que ya no pueda renovarse.
+
+### Recurso no disponible
+Si se intenta abrir un recurso inactivo, eliminado o inexistente, mostrar una pantalla centrada con SVG y mensaje de recurso no disponible. No dejar una pantalla rota ni un error de navegación sin gestionar.
+
+## 10. Plataforma y arquitectura prevista
+
+- Frontend: Flutter / Dart.
+- Backend: NestJS / TypeScript.
+- Base de datos: PostgreSQL **19.0** como versión mayor estable más reciente al 2026-12-03.
+- Comunicación: API REST para el MVP.
+- Repositorio: un único monorepo para todos los proyectos; ResourceHub utilizará `apps/mobile` y `apps/api`, con documentación versionada en `docs/`.
+- No se creará un repositorio separado para frontend o backend.
+
+## 11. Historias de usuario
+
+| ID | Historia |
 |---|---|
-| USER | Browse active resources; create, view and cancel own future reservations |
-| ADMIN | Create, edit and deactivate resources |
-| System | Enforce time, authorization, availability and consistency rules |
+| US-01 | Iniciar sesión y mantener la sesión |
+| US-02 | Explorar recursos activos |
+| US-03 | Consultar detalle y disponibilidad |
+| US-04 | Crear una reserva |
+| US-05 | Consultar mis reservas e historial |
+| US-06 | Cancelar una reserva propia |
+| US-07 | Administrar recursos |
+| US-08 | Registrarse y consultar/editar el perfil propio |
+| US-09 | Administrar el rol de otro usuario |
 
-## In scope
+Cada historia y sus tareas técnicas se rastrean en GitHub Issues. Ver `docs/github-backlog-index.md`.
 
-- One organization.
-- USER and ADMIN roles.
-- Login and logout.
-- Active resource catalog, search and category filter.
-- Resource detail and date-based availability.
-- Immediate reservation.
-- Own upcoming reservations and history.
-- Cancellation before reservation start.
-- Admin resource create/edit/deactivate.
-- Concurrency-safe prevention of overlapping reservations.
+## 12. Decisiones pendientes
 
-## Out of scope
+1. Política de selección de rol en el registro: se recomienda que los registros públicos creen USER y que solo un ADMIN existente eleve a otra persona a ADMIN. Si se requiere registro ADMIN, debe haber invitación o bootstrap controlado.
+2. Duración del refresh token y confirmación de que los 2 días aplican al access JWT.
+3. Duración mínima de una reserva e incrementos permitidos para hora de inicio/fin (por ejemplo, cada 30 minutos).
+4. Si el límite de 15 días aplica al inicio de la reserva o exige que el intervalo completo termine dentro de esos 15 días.
+5. Si categorías y departamentos se cargan exclusivamente de manera manual/seed o si se necesita una herramienta de administración.
+6. Confirmar si domicilio y teléfono son obligatorios en registro/perfil.
+7. Confirmar si el formulario descrito como “crear una reserva” se refiere al alta/edición del recurso (nombre, categoría y ubicación). El modelo propuesto lo interpreta como formulario de recurso.
+8. Confirmar si el listado de recursos del perfil ADMIN debe mostrar todos los recursos del sistema o solo los que dio de alta ese administrador.
 
-Multi-tenancy, recurring bookings, supervisor approvals, payments, external calendar sync, push/email/SMS notifications, chat and a separate web admin client.
+## 13. Definition of Done del análisis
 
-## Proposed business rules
-
-1. Only active resources accept new reservations.
-2. A reservation belongs to one user and one resource.
-3. Start must be in the future; end must be later than start.
-4. Confirmed reservations for the same resource must not overlap.
-5. Use half-open intervals `[start, end)`, so adjacent reservations are allowed.
-6. Reservations are immediately confirmed; there is no approval state in the MVP.
-7. A user may only read and cancel their own reservations.
-8. A user may cancel before the reservation starts; a started or finished reservation cannot be cancelled from the user flow.
-9. Deactivation prevents future bookings but preserves the resource and history.
-10. Persist instants in UTC and display them in the organization's agreed time zone.
-11. Concurrent overlapping booking attempts must result in exactly one confirmed reservation; the other receives a controlled conflict response.
-
-## Assumptions to validate
-
-- Slot granularity: 30 minutes.
-- Minimum duration: 30 minutes.
-- Booking horizon: 30 days.
-- Maximum reservation duration: not yet defined.
-- Organization-wide business hours and time zone: not yet defined.
-- Whether an admin may inspect/cancel all reservations: not yet defined.
-- Whether resources can have maintenance blackout intervals: not yet defined.
-
-## User stories and acceptance criteria
-
-### US-01 - Sign in
-As a registered user, I want to sign in so I can access features allowed by my role.
-
-- Valid active credentials authenticate the user and expose role-appropriate navigation.
-- Invalid credentials return a generic authentication failure without confirming account existence.
-- Non-admin users cannot execute admin operations; backend returns forbidden.
-- Logout clears the local session and returns to sign-in.
-
-### US-02 - Browse resources
-As a user, I want to browse and filter active resources so I can find a suitable resource.
-
-- Authenticated users see active resources.
-- Search filters by partial resource name.
-- Category filter returns only resources in the selected category.
-- No matches display an empty state and a clear-filters action.
-- Inactive resources are excluded from the user catalog.
-
-### US-03 - View availability
-As a user, I want to see resource details and available time slots so I can select an interval.
-
-- Selecting a date displays intervals that satisfy booking rules.
-- Intervals overlapping confirmed reservations are not offered.
-- Intervals outside the booking horizon or duration rules are excluded.
-- Times are displayed in the agreed organization time zone.
-- Inactive or missing resources cannot proceed to booking.
-
-### US-04 - Create reservation
-As a user, I want to reserve an available resource interval so I can secure its use.
-
-- A valid interval on an active resource creates a confirmed reservation associated with the authenticated user.
-- Past, zero-length or negative-length intervals are rejected as validation errors.
-- An interval that has become occupied is rejected as a conflict; no reservation is created.
-- Concurrent overlapping attempts result in exactly one confirmed reservation and one conflict.
-- The backend determines the owner and state; the client cannot choose them.
-
-### US-05 - View my reservations
-As a user, I want to see upcoming reservations and history so I can manage my commitments.
-
-- The authenticated user sees only reservations belonging to them.
-- Future confirmed reservations appear as upcoming.
-- Past reservations appear as completed; cancelled reservations retain cancelled status.
-- No reservations display an informative empty state.
-
-### US-06 - Cancel reservation
-As a user, I want to cancel a future reservation that belongs to me so the resource becomes available again.
-
-- A future reservation owned by the user can be cancelled.
-- Another user's reservation cannot be cancelled by this user.
-- A reservation that has already started cannot be cancelled through the user flow.
-- A cancelled interval becomes eligible for a new reservation.
-
-### US-07 - Manage resources
-As an admin, I want to create, edit and deactivate resources so the catalog stays accurate.
-
-- An admin can create a resource with all required fields; it is active by default.
-- Required fields are validated in the UI and authoritatively in the API.
-- Editing an existing resource updates later catalog/detail queries.
-- Deactivation prevents new reservations but preserves historical records.
-- A USER cannot create, edit or deactivate resources.
-
-## Initial non-functional requirements
-
-- Security: authentication and backend authorization; tokens/secrets are not stored in plaintext.
-- Consistency: no overlapping confirmed reservations for one resource.
-- Traceability: retain created/cancelled timestamps and actor identity.
-- API errors: distinguish 400, 401, 403, 404 and 409.
-- Maintainability: domain rules must not depend on Flutter, controllers or ORM.
-- Testing: unit tests for domain rules and integration tests for critical flows, including concurrency.
-
-## Risks and open questions
-
-1. Which resource types fit the MVP: rooms and equipment only, or vehicles too?
-2. Do all resources share the same business hours?
-3. What are the maximum duration and booking horizon?
-4. Can admins inspect/cancel any reservation?
-5. What time zone defines the organization?
-6. Are adjacent reservations permitted? Proposed answer: yes.
-7. Must maintenance/blackout periods block availability?
-
-## Day 1 Definition of Done
-
-- [ ] Problem, actors and expected outcome reviewed.
-- [ ] MVP scope and exclusions accepted.
-- [ ] Business rules and assumptions clearly separated.
-- [ ] Every MVP story has testable acceptance criteria.
-- [ ] Permissions, cancellation and concurrency cases identified.
-- [ ] Primary USER and ADMIN flows reviewed against screen designs.
-- [ ] Initial non-functional requirements documented.
-- [ ] Risks and open questions have a disposition.
-- [ ] Product Owner accepts the analysis before architecture/design work begins.
+- [x] Problema, actores y objetivo del producto definidos.
+- [x] Alcance de organización única definido.
+- [x] Restricciones de calendario, cancelación y concurrencia documentadas.
+- [x] Datos personales y campos controlados documentados.
+- [x] Comportamiento de recursos inactivos/eliminados e historial documentado.
+- [x] Manejo global de carga, errores y sesión documentado.
+- [ ] Política de rol en el registro resuelta.
+- [ ] Duración del refresh token y política de renovación resueltas.
+- [ ] Duración mínima y granularidad de reserva resueltas.
+- [ ] Catálogos y obligatoriedad de campos personales confirmados.
+- [ ] Pantallas actualizadas revisadas.
