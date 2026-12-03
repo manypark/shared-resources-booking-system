@@ -32,7 +32,7 @@ docs/
 
 ## Project tracking
 
-Repository: [GitHub Issues](../../issues)
+Repository: [GitHub Issues](https://github.com/manypark/shared-resources-booking-system/issues)
 
 The initial backlog uses one Epic, seven User Stories and technical Task issues. Each Task references its parent User Story in the issue body. The connector used for this setup does not expose GitHub Projects v2 creation or native sub-issue linking; create the Project board and attach these issues through the GitHub UI.
 
