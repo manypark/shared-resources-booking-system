@@ -1,9 +1,7 @@
 # Problem Analysis
 
-The current MVP problem statement, actors, scope, business rules, assumptions, acceptance criteria and risks are maintained in [docs/analysis/problem-analysis.md](../analysis/problem-analysis.md).
+The complete and current analysis is maintained in [docs/analysis/problem-analysis.md](../analysis/problem-analysis.md).
 
-Before architecture begins, review:
-- Reservation time-window rules.
-- Organization time zone and business hours.
-- Admin permissions.
-- Resource maintenance/blackout requirements.
+Open product decisions are maintained in [docs/analysis/open-decisions.md](../analysis/open-decisions.md). They include registration-role policy, refresh-token lifetime, reservation slot granularity, catalog maintenance and requiredness of some profile fields.
+
+Do not make architecture decisions that assume answers to unresolved product questions without recording the assumption.
