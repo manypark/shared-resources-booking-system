@@ -1,12 +1,12 @@
 # Testing Strategy
 
-Initial testing direction, to be refined after architecture design:
+The final strategy will be derived from the selected architecture. Initial minimum coverage:
 
-- Domain unit tests: invariants, interval overlap, state transitions and cancellation rules.
-- Application tests: use-case orchestration and port interaction.
-- API integration tests: authentication, authorization, validation and HTTP error mapping.
-- Database integration tests: persistence constraints and transaction behavior.
-- Concurrency test: parallel overlapping reservation requests must yield exactly one success.
-- Flutter tests: widget states, navigation and user-visible error handling.
+- Domain unit tests: interval validity, 15-day horizon, one-hour lead time, weekday/time-window constraints, cancellation cutoff and creator-only rule.
+- Application tests: reservation, cancellation, registration, own-profile update and admin role-change use cases.
+- API integration tests: authentication, refresh/logout behavior, profile isolation, RBAC and HTTP error mapping.
+- Database integration tests: foreign-key behavior and reservation snapshot persistence.
+- Concurrency integration test: simultaneous overlapping booking attempts must yield exactly one success and a controlled 409 for the other.
+- Flutter tests: date/time picker disables invalid dates/slots, loading overlay behavior, generic toast, special conflict refresh, user/admin profiles and unavailable-resource state.
 
-Critical business rules must be testable without requiring UI tests.
+Critical business rules must be testable without UI tests.
