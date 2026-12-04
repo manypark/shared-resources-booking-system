@@ -37,6 +37,7 @@ docs/
   analysis/
   design/
   decisions/
+  operations/
   reference/    # Markdown project reference pages; no GitHub Wiki
 .github/
   ISSUE_TEMPLATE/
@@ -56,6 +57,9 @@ Future microprojects will live in separate folders within this same monorepo.
 - [Open product decisions](docs/analysis/open-decisions.md)
 - [Screen specification](docs/design/ui-screens.md)
 - [ADR template](docs/decisions/ADR-template.md)
+- [ADR-001: Session management](docs/decisions/ADR-001-session-management.md)
+- [ADR-002: Resource soft delete](docs/decisions/ADR-002-resource-soft-delete.md)
 - [Admin provisioning procedure](docs/operations/admin-provisioning.md)
+- [Reference documentation index](docs/reference/Home.md)
 
 No GitHub Wiki will be used. All documentation is version-controlled under `docs/`.
