@@ -9,9 +9,9 @@ Repository: https://github.com/manypark/shared-resources-booking-system
 - [#37 Review and approve scope/business rules](https://github.com/manypark/shared-resources-booking-system/issues/37)
 - [#38 Review UX flows and screen references](https://github.com/manypark/shared-resources-booking-system/issues/38)
 
-## User Stories and tasks
+## User Stories and technical tasks
 
-### US-01 - Authentication/session
+### US-01 - Authentication and session
 - Story: [#2](https://github.com/manypark/shared-resources-booking-system/issues/2)
 - Tasks: #9–#12
 
@@ -41,14 +41,11 @@ Repository: https://github.com/manypark/shared-resources-booking-system
 
 ### US-08 - Registration and own profile
 - Story: [#39](https://github.com/manypark/shared-resources-booking-system/issues/39)
-- Tasks: #41–#44
+- Tasks: #41–#44, #50
 
-### US-09 - Admin manages another user's role
-- Story: [#40](https://github.com/manypark/shared-resources-booking-system/issues/40)
-- Tasks: #45–#47
-
-## Closed duplicate
-- [#21](https://github.com/manypark/shared-resources-booking-system/issues/21) is a duplicate of #20. Do not add it to Projects.
+## Closed / not planned
+- [#21](https://github.com/manypark/shared-resources-booking-system/issues/21) is a duplicate of #20.
+- [#40](https://github.com/manypark/shared-resources-booking-system/issues/40) and #45–#47 are closed as not planned: no in-app role-management feature; use manual admin provisioning.
 
 ## Project v2
-Follow [GitHub Projects setup](github-project-setup.md). The native project board and sub-issue links are completed in GitHub UI.
+Follow [GitHub Projects setup](github-project-setup.md). Native sub-issue relationships are completed in GitHub UI. Add only open Issues to the active board.
