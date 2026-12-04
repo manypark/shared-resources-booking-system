@@ -47,9 +47,13 @@ Keep the current screen visible with a blocking overlay and animation while an o
 
 ### Date/time picker
 - Disable Saturday and Sunday.
-- Disable dates before the one-hour lead-time threshold and beyond 15 days.
-- Offer only intervals fully inside Monday-Friday 08:00–17:00.
-- Do not offer occupied intervals.
+- Disable dates before the one-hour lead-time threshold and dates whose reservation start would exceed 15 days.
+- Let the user select start and end times freely with minute precision; do not force 30-minute increments.
+- Minimum duration is 30 minutes.
+- The selected interval must start and end on the same local date and remain inside Monday-Friday 08:00–17:00.
+- End time cannot exceed 17:00. If the user selects a later time, display a clear inline validation message (for example: “La reserva debe finalizar a más tardar a las 17:00”) and prevent submission.
+- Do not offer intervals that overlap existing reservations.
+- If a resource is needed on multiple days, create one independent reservation per date; no overnight or multi-day interval is allowed.
 - API repeats every validation.
 
 ### Resource categories and icons
