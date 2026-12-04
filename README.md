@@ -16,6 +16,8 @@ ResourceHub uses Flutter, NestJS and PostgreSQL for a single organization/instan
 - Admin profile lists all ACTIVE and INACTIVE resources, never DELETED ones.
 - Delete in the resource form is a soft delete; history remains intact.
 - Reservations: Monday-Friday, 08:00–17:00 in America/Mexico_City; start at least one hour ahead and within the next 15 days.
+- Minimum reservation duration is 30 minutes. Start and end can be chosen freely with minute precision; there are no fixed 30-minute increments.
+- A reservation must begin and end on the same day and finish no later than 17:00. Multi-day use requires one reservation per day.
 - Only the reservation creator may cancel, at least 15 minutes before start.
 - Overlapping concurrent reservations cannot both succeed.
 - Authentication policy: 10-minute access JWT, refresh rotation, 30-minute idle timeout and 8-hour absolute session lifetime.
@@ -59,6 +61,7 @@ Future microprojects will live in separate folders within this same monorepo.
 - [ADR template](docs/decisions/ADR-template.md)
 - [ADR-001: Session management](docs/decisions/ADR-001-session-management.md)
 - [ADR-002: Resource soft delete](docs/decisions/ADR-002-resource-soft-delete.md)
+- [ADR-003: Reservation time windows](docs/decisions/ADR-003-reservation-time-windows.md)
 - [Admin provisioning procedure](docs/operations/admin-provisioning.md)
 - [Reference documentation index](docs/reference/Home.md)
 
