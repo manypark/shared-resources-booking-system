@@ -1,6 +1,6 @@
 # ResourceHub - MVP Mobile Screen Specification
 
-The visual direction is approved. This file defines screen behavior for implementation.
+The visual direction is approved. This file defines screen behavior for implementation. The current Figma SVG reference pack is v4; screen 03 uses free start/end time selectors rather than a preset slot grid.
 
 ## User flow
 1. Register (role assigned by system; no role selector).
@@ -67,14 +67,15 @@ Delete means soft delete: resource status becomes DELETED, hidden from catalog a
 
 ## Visual review checklist
 - [x] Overall visual direction approved.
-- [ ] Register does not offer role selector.
-- [ ] All personal fields are required.
-- [ ] USER and ADMIN profile views are distinct.
-- [ ] Admin profile shows all ACTIVE/INACTIVE resources, never DELETED.
-- [ ] Resource form has no capacity and only Room shows optional location.
-- [ ] Delete action performs soft delete.
-- [ ] Resource Unavailable state exists.
-- [ ] Calendar disables weekends and dates outside 15-day/1-hour window.
-- [ ] Time slots stay within 08:00–17:00 and skip occupied intervals.
-- [ ] Conflict toast refreshes availability.
-- [ ] Loading uses an overlay.
+- [x] Register does not offer role selector.
+- [x] All personal fields are required.
+- [x] USER and ADMIN profile views are distinct.
+- [x] Admin profile shows all ACTIVE/INACTIVE resources, never DELETED.
+- [x] Resource form has no capacity and only Room shows optional location.
+- [x] Delete action performs soft delete.
+- [x] Resource Unavailable state exists.
+- [x] Calendar disables weekends and dates outside 15-day/1-hour window.
+- [x] Time selection uses free start/end minute values, with a minimum of 30 minutes and end no later than 17:00.
+- [x] Multi-day needs use separate reservations, one per date.
+- [x] Conflict toast refreshes availability.
+- [x] Loading uses an overlay.
