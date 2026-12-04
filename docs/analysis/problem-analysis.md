@@ -1,14 +1,12 @@
-# ResourceHub - Análisis funcional aprobado (Día 1)
+# ResourceHub - Análisis funcional aprobado
 
 **Última actualización:** 2026-12-03  
-**Estado:** Reglas del producto consolidadas; decisiones técnicas y algunas políticas de detalle pendientes.  
-**Repositorio único:** `manypark/shared-resources-booking-system`
+**Estado:** Análisis funcional aprobado; queda pendiente definir duración mínima y granularidad de reserva.  
+**Repositorio:** monorepo único `manypark/shared-resources-booking-system`
 
 ## 1. Descripción del producto
 
-ResourceHub es una aplicación móvil Flutter respaldada por una API NestJS y una única base de datos PostgreSQL. Permite que usuarios registrados encuentren recursos compartidos y creen reservas dentro de un horario laboral común. Los administradores mantienen el catálogo de recursos y pueden administrar roles de otros usuarios.
-
-El sistema no será multitenant. Todos los usuarios y recursos pertenecen a una única organización/instancia de ResourceHub.
+ResourceHub es una aplicación móvil Flutter respaldada por una API NestJS y una única base PostgreSQL. Permite que un grupo selecto de usuarios encuentre recursos compartidos y reserve intervalos dentro del horario laboral de la organización. No habrá multitenancy: todos pertenecen a una única instancia.
 
 ## 2. Actores y permisos
 
@@ -18,153 +16,171 @@ El sistema no será multitenant. Todos los usuarios y recursos pertenecen a una 
 | Consultar/editar su propio perfil | Sí | Sí |
 | Consultar recursos activos | Sí | Sí |
 | Crear y consultar sus reservas | Sí | Sí |
-| Cancelar sus propias reservas conforme a la regla de 15 min | Sí | Sí |
-| Cancelar una reserva de otra persona | No | No |
+| Cancelar sus propias reservas elegibles | Sí | Sí |
+| Cancelar reservas de otras personas | No | No |
 | Crear/editar/desactivar/eliminar recursos | No | Sí |
-| Consultar recursos activos e inactivos desde el perfil/admin | No | Sí |
-| Cambiar el rol de otra persona | No | Sí |
-| Cambiar su propio rol | No | No |
+| Consultar recursos activos e inactivos en su perfil | No | Sí |
+| Cambiar roles desde la app | No | No |
 
-La autorización se aplica en NestJS. Ocultar botones en Flutter no sustituye las validaciones del backend.
+La autorización se aplica en NestJS. Ocultar acciones en Flutter no es una medida de seguridad.
 
-### Registro y roles
+## 3. Registro, usuarios y roles
 
-- El registro será público.
-- Los datos básicos del perfil se recopilan al registrar la cuenta.
-- El rol no se puede modificar desde el perfil propio después del alta.
-- Un administrador puede cambiar el rol de otro usuario.
-- **Control de seguridad pendiente de confirmación:** no se debe permitir que una persona anónima se autoproclame ADMIN durante el registro. La propuesta segura es registrar cuentas nuevas como USER y permitir que un ADMIN otorgue el rol ADMIN a otra cuenta. Una alternativa sería exigir una invitación/clave de aprovisionamiento de administrador.
+- El registro será accesible desde la app para las personas que tengan acceso a ella.
+- Toda cuenta nueva recibe el rol `USER` por defecto.
+- El formulario de registro **no muestra selector de rol**.
+- No habrá pantalla ni endpoint de la app para cambiar roles en el MVP.
+- La promoción de una cuenta a `ADMIN` se realiza manualmente por el responsable del sistema mediante un procedimiento controlado en la base de datos, después de que la cuenta se haya registrado.
+- El usuario no puede cambiar su propio rol.
+- El rol se muestra como solo lectura en el perfil.
+- El correo debe ser único.
+- La autenticación requiere contraseña; nunca se devuelve ni almacena en texto plano.
 
-## 3. Datos personales del usuario
+## 4. Datos personales
 
-El perfil contempla:
+Todos los campos del perfil son obligatorios:
 
 - Nombre(s)
 - Apellidos
 - Domicilio
 - Teléfono
 - Correo electrónico
-- Departamento (selección de un catálogo controlado)
-- Rol (lectura en el perfil propio; modificable por otro ADMIN)
+- Departamento (selección de un catálogo cerrado)
+- Rol (asignado por el sistema; solo lectura en la app)
 
-El correo debe ser único. La autenticación requiere además una contraseña; la contraseña nunca se muestra ni se almacena en texto plano. La pantalla de registro deberá solicitarla y confirmarla.
+El registro también solicita contraseña y confirmación. Cada usuario puede consultar y modificar sus propios datos personales, excepto el rol.
 
-Cada usuario puede editar su propia información personal, excepto el rol. Un ADMIN puede cambiar el rol de otro usuario, pero no el suyo propio.
-
-La obligatoriedad de domicilio y teléfono queda pendiente de definición; no se asumirá que son opcionales sin validarlo.
-
-## 4. Catálogos controlados
-
-### Categorías de recursos
-- La categoría se elige desde un catálogo; no es texto libre.
-- Cada categoría se asocia a un SVG predefinido (por ejemplo, Sala → SVG de sala; Vehículo → SVG de vehículo).
-- El usuario ADMIN selecciona la categoría; no escribe una categoría arbitraria.
-- El catálogo de categorías será administrado como datos maestros controlados, no como texto libre.
+## 5. Catálogos controlados
 
 ### Departamentos
-- El departamento se selecciona de un catálogo cerrado.
-- Los departamentos serán cargados/administrados manualmente como datos maestros. No habrá campo de texto libre.
+- Se elige de un catálogo cerrado.
+- El responsable del sistema carga/actualiza las opciones manualmente en el sistema/base de datos.
+- No habrá texto libre ni pantalla de administración de departamentos en el MVP.
 
-La forma definitiva de alta/actualización de ambos catálogos queda pendiente: seed/migración o una herramienta administrativa explícita. No se incluye una pantalla de CRUD de catálogos en el MVP actual.
+### Categorías de recursos
+- Se cargan manualmente como datos maestros.
+- El formulario de recurso permite seleccionar una categoría existente; nunca escribir una categoría nueva.
+- Cada categoría se asocia a un SVG predefinido (Sala → SVG de sala; Vehículo → SVG de vehículo).
+- El SVG se resuelve mediante la categoría; no se sube una imagen por recurso.
+- No habrá pantalla de administración de categorías en el MVP.
 
-## 5. Recursos
+## 6. Recursos
 
-- Los recursos son dados de alta por un ADMIN.
-- Campos funcionales confirmados: nombre y categoría.
-- Si la categoría es Sala, se muestra un campo de ubicación; la ubicación es opcional. Para las demás categorías no se muestra.
-- No existe campo de capacidad; debe omitirse de pantallas, API, dominio y persistencia.
-- La categoría determina automáticamente el SVG de representación.
-- Un recurso puede estar activo o inactivo. Desactivar un recurso impide nuevas reservas.
-- No se administran periodos de mantenimiento. Cuando el recurso no pueda reservarse, se desactiva.
-- La misma pantalla/formulario se utiliza para crear y editar. En modo edición se precargan datos y aparece una acción de eliminar.
-- El perfil ADMIN incluye un listado de recursos activos e inactivos.
-- La vista de detalle de un recurso que esté inactivo o haya sido eliminado muestra una pantalla de recurso no disponible con un SVG centrado.
+- Los recursos son dados de alta y administrados por un ADMIN.
+- Campos: nombre, categoría y ubicación condicional.
+- Si la categoría es Sala, se muestra ubicación como campo opcional. Para otras categorías no se muestra ni se envía.
+- El campo capacidad queda eliminado de UI, API, dominio y persistencia.
+- El recurso tiene tres estados: `ACTIVE`, `INACTIVE` y `DELETED`.
+- `ACTIVE`: aparece en el catálogo de usuarios y puede reservarse.
+- `INACTIVE`: aparece en el panel ADMIN pero no acepta nuevas reservas.
+- `DELETED`: no aparece en el catálogo ni en la lista admin; el detalle se muestra como no disponible.
+- No existen periodos de mantenimiento; un recurso temporalmente no disponible se marca INACTIVE.
+- La misma pantalla sirve para crear y editar. En edición se precargan los datos y aparece el botón Eliminar.
+- El perfil ADMIN muestra todos los recursos ACTIVE e INACTIVE, creados por cualquier administrador; excluye DELETED.
 
-### Eliminación y preservación del historial
+## 7. Eliminación de recursos e historial
 
-La eliminación de un recurso no debe romper el historial de reservas ni provocar errores al consultar las reservas del usuario.
+**Decisión para el MVP: eliminación lógica (soft delete), no borrado físico de la fila.**
 
-**Propuesta técnica:** al crear una reserva, guardar una instantánea inmutable de los datos mínimos de presentación del recurso (nombre, categoría, clave del SVG y ubicación si aplica). Al eliminar físicamente el recurso, la referencia `resource_id` de la reserva puede quedar en `NULL` mediante una FK `ON DELETE SET NULL`; la reserva conserva su instantánea. La lista de reservas debe usar esa instantánea y no depender de que el recurso todavía exista. La consulta de detalle por una referencia antigua devuelve un resultado controlado de recurso no disponible/404, no un error interno.
+El botón **Eliminar** cambia el estado del recurso a `DELETED` y establece `deleted_at`. La fila sigue existiendo en PostgreSQL, pero:
+- No aparece en el catálogo de usuarios.
+- No aparece en la lista admin de recursos activos/inactivos.
+- No acepta nuevas reservas.
+- Las reservas existentes conservan su relación con el recurso y el historial no se rompe.
 
-Esto mantiene la semántica de “recurso huérfano” para el historial sin romper la integridad referencial ni perder la información que el usuario necesita consultar.
+### Modelo de datos recomendado
 
-## 6. Reservas
+`resources`:
+- `id`
+- datos del recurso
+- `status` = `ACTIVE | INACTIVE | DELETED`
+- `deleted_at TIMESTAMPTZ NULL`
 
-### Reglas confirmadas
-1. Toda reserva pertenece a un usuario y a un recurso al momento de su creación.
-2. Se confirma inmediatamente; no existe un usuario aprobador ni un estado pendiente de aprobación.
-3. El usuario que crea una reserva es el único que puede cancelarla. Un ADMIN no puede cancelar reservas ajenas.
-4. La reserva debe comenzar al menos 1 hora después del momento de creación.
-5. La reserva debe programarse como máximo a 15 días en el futuro.
-6. El horario permitido es de lunes a viernes, de 08:00 a 17:00, hora local de la organización.
-7. El intervalo completo debe quedar dentro del horario permitido; por tanto, puede terminar a las 17:00, pero no después.
-8. No se permiten reservas que se solapen para el mismo recurso.
-9. La cancelación solo se permite cuando faltan al menos 15 minutos para el inicio. Dentro de los últimos 15 minutos ya no se puede cancelar.
-10. No hay periodos de mantenimiento. Un recurso indisponible se marca inactivo.
+`reservations`:
+- `resource_id NOT NULL` con FK a `resources.id` y `ON DELETE RESTRICT` para impedir borrado físico accidental.
+- `resource_snapshot JSONB NOT NULL`, con los datos de presentación tal como eran al reservar: nombre, categoría (id y etiqueta), clave del SVG y ubicación si aplica.
 
-### Restricciones de calendario en Flutter
-Flutter debe deshabilitar fechas no reservables (sábado, domingo, fechas anteriores al mínimo de anticipación y fechas posteriores al horizonte de 15 días) y no ofrecer horas fuera de 08:00–17:00 ni intervalos ocupados. La API debe volver a validar todas las reglas; el cliente no es autoridad de disponibilidad.
+La instantánea se captura al crear la reserva y no se modifica. El historial se presenta desde `resource_snapshot`, así que un cambio posterior en nombre/categoría/ubicación no reescribe el pasado.
+
+La API `DELETE /admin/resources/:id` hará un **soft delete** (actualización de estado), no un `DELETE FROM`. No será necesario poner `resource_id` en NULL ni limpiar referencias de reservas. Un borrado físico, si algún día fuera necesario por retención de datos, deberá ser un proceso de mantenimiento separado y explícito; no forma parte del MVP.
+
+## 8. Reservas
+
+1. Una reserva pertenece al usuario autenticado que la crea y al recurso seleccionado.
+2. Se confirma inmediatamente; no existe aprobación ni estado pendiente.
+3. Solo el creador puede cancelarla. Un ADMIN no puede cancelar reservas ajenas.
+4. La hora de inicio debe estar al menos 1 hora después del momento actual.
+5. La hora de inicio debe estar dentro de los siguientes 15 días.
+6. El horario permitido es lunes a viernes, 08:00–17:00 en la zona de negocio.
+7. El intervalo completo debe quedar dentro del horario; puede terminar a las 17:00, no después.
+8. No se permiten intervalos solapados para el mismo recurso.
+9. El creador puede cancelar mientras falten al menos 15 minutos para el inicio. Dentro de los últimos 15 minutos no puede cancelar.
+10. Un recurso INACTIVE o DELETED no acepta nuevas reservas.
+
+### Calendario Flutter
+Flutter deshabilita sábados y domingos, fechas anteriores al margen de una hora y posteriores al horizonte de 15 días; solo ofrece intervalos dentro de lunes-viernes 08:00–17:00 y slots no ocupados. La API vuelve a validar cada regla; Flutter no es la autoridad.
 
 ### Concurrencia y conflicto
-Si dos solicitudes concurrentes intentan reservar intervalos solapados del mismo recurso:
-- Solo una se confirma.
-- La otra recibe una respuesta de conflicto controlada (HTTP 409).
-- Flutter muestra un mensaje específico indicando que el recurso acaba de ser reservado.
-- La pantalla refresca automáticamente la disponibilidad y representa el intervalo ocupado.
-
-No basta con consultar disponibilidad antes de insertar. La garantía debe protegerse en la base de datos/transacción y verificarse con pruebas de concurrencia.
+Si dos solicitudes concurrentes intentan reservar intervalos solapados del mismo recurso, solo una se confirma y la otra obtiene HTTP 409. Flutter muestra un mensaje específico de que el horario acaba de ser reservado y actualiza automáticamente la disponibilidad. La garantía debe estar en la transacción/persistencia y probarse con concurrencia; no basta una consulta previa.
 
 ### Intervalos
-El diseño inicial usa intervalos semiabiertos `[start, end)`, lo que permite reservas consecutivas sin solapamiento (por ejemplo, 10:00–11:00 y 11:00–12:00). La duración mínima y la granularidad de inicio/fin siguen pendientes.
+Se usarán intervalos semiabiertos `[start, end)`, lo que permite reservas contiguas sin solapamiento. La duración mínima y la granularidad de inicio/fin siguen pendientes.
 
-## 7. Tiempo y zona horaria
+## 9. Tiempo y zona horaria
 
-- Zona de negocio: zona Centro de México, correspondiente a UTC-6 para la ubicación inicial.
-- Identificador recomendado para la aplicación: `America/Mexico_City`.
-- Persistir instantes en UTC y convertir a la zona de negocio al validar calendario/horario y al mostrar datos.
-- Evitar codificar `-06:00` como única regla en todas las capas; utilizar reglas de zona horaria para que el comportamiento sea explícito y mantenible.
-- La ley mexicana establece zonas horarias estándar y limita el horario estacional a municipios de la frontera norte. La sede de operación debe pertenecer a la zona Centro para utilizar `America/Mexico_City`.
+- Zona de negocio: `America/Mexico_City` (zona Centro, UTC-6).
+- Persistir instantes en UTC.
+- Convertir a la zona de negocio para aplicar horario laboral y mostrar fechas.
+- No codificar únicamente el desplazamiento fijo `-06:00` en la lógica.
 
-## 8. Autenticación y sesión
+## 10. Autenticación y sesión
 
-- Habrá access token JWT y refresh token para USER y ADMIN.
-- Requisito recibido: el JWT tendrá una vida de 2 días; al expirar, se utilizará el refresh token para obtener uno nuevo.
-- Si falla la renovación por cualquier motivo (incluida falta de conectividad o una interrupción de la aplicación), la sesión local se elimina y el usuario se redirige al login.
-- Flutter debe centralizar la renovación de tokens para evitar que varias peticiones disparen refresh concurrentes.
-- Antes de iniciar el refresh, la app registra de forma persistente que hay una renovación en curso; al completarse correctamente guarda los nuevos tokens y limpia la marca.
-- Si el proceso de la app es terminado por el sistema operativo durante el refresh, al siguiente inicio la presencia de esa marca indica una renovación incompleta: se limpian tokens y se redirige al login. La app no puede ejecutar código de logout mientras el proceso está terminado.
-- Ante cualquier error de refresh mientras la app está activa, se limpian los tokens locales y se redirige al login.
-- Los tokens deben almacenarse en almacenamiento seguro del dispositivo.
-- La duración del refresh token, la rotación, revocación y estrategia ante reutilización de un refresh token quedan pendientes.
-- Nota de seguridad: un access token con vigencia de 2 días tiene una ventana de exposición mayor que un JWT de vida corta. Se conserva como requisito indicado, pero se recomienda reconsiderar la duración antes de producción.
+OWASP no prescribe un TTL numérico universal para JWT ni refresh tokens. Recomienda access tokens de corta duración, protección de refresh tokens mediante rotación o sender-constraining y expiraciones idle/absolute en servidor. Su guía de Session Management menciona rangos usuales de 15–30 minutos de inactividad para aplicaciones de bajo riesgo y 4–8 horas de timeout absoluto para una jornada de oficina.
 
-## 9. Experiencia de usuario y errores
+### Política adoptada para ResourceHub
+- **Access JWT:** 10 minutos.
+- **Timeout por inactividad:** 30 minutos desde la última actividad autenticada, controlado en el servidor.
+- **Duración absoluta de sesión:** 8 horas desde el inicio de sesión, aunque haya actividad.
+- **Refresh token:** permite renovar el access JWT dentro de esos límites; se rota en cada renovación.
+- El refresh token anterior se invalida inmediatamente. Si se detecta reutilización de un token ya rotado, se revoca la familia/sesión afectada.
+- La revocación de sesión se mantiene en el servidor.
+- Logout revoca la sesión/refresh token.
+- Flutter guarda tokens en almacenamiento seguro.
+- El refresh se centraliza para que varias peticiones concurrentes esperen una sola renovación.
+- Ante cualquier fallo de refresh, incluso conectividad, Flutter limpia la sesión y redirige al login, según el requisito del producto.
+- Antes de iniciar el refresh, Flutter registra persistentemente una marca de renovación en curso. Si el proceso se termina durante la renovación, el siguiente inicio detecta la marca, limpia tokens y vuelve al login.
+- El backend aplica las expiraciones idle/absolute; Flutter refleja el cierre de sesión.
+
+Los valores 10 min / 30 min / 8 h son la política elegida para el proyecto, no cifras fijas prescritas por OWASP. Se alinean con sus recomendaciones de tokens de acceso cortos y rangos genéricos de sesión.
+
+## 11. Experiencia de usuario y errores
 
 ### Loading
-No habrá pantallas independientes de carga. Las operaciones asíncronas que bloqueen una acción mostrarán un overlay con animación encima de la pantalla actual. El overlay debe impedir interacciones duplicadas mientras la operación está en curso.
+No habrá pantallas de carga independientes. Las operaciones bloqueantes muestran un overlay animado sobre la pantalla actual e impiden interacciones duplicadas.
 
 ### Toasts
-- Los errores generales utilizarán un mensaje genérico, sin exponer detalles internos ni información sensible.
-- El conflicto de reserva (HTTP 409) es una excepción: mostrar mensaje específico, por ejemplo, “Este horario acaba de ser reservado. Actualizamos la disponibilidad”, y refrescar la pantalla.
-- Si el refresh token falla, limpiar sesión y redirigir al login; no se mantiene una sesión que ya no pueda renovarse.
+- Error general: toast genérico sin detalles internos ni datos sensibles.
+- Conflicto de reserva HTTP 409: mensaje específico (“Este horario acaba de ser reservado. Actualizamos la disponibilidad”) y refresco automático de slots.
+- Fallo de refresh token: limpiar sesión y navegar al login.
 
 ### Recurso no disponible
-Si se intenta abrir un recurso inactivo, eliminado o inexistente, mostrar una pantalla centrada con SVG y mensaje de recurso no disponible. No dejar una pantalla rota ni un error de navegación sin gestionar.
+Si se abre un recurso INACTIVE, DELETED o inexistente, mostrar Resource Unavailable con SVG y mensaje centrado.
 
-## 10. Plataforma y arquitectura prevista
+## 12. Tecnología y estructura
 
 - Frontend: Flutter / Dart.
 - Backend: NestJS / TypeScript.
-- Base de datos: PostgreSQL **19.0** como versión mayor estable más reciente al 2026-12-03.
-- Comunicación: API REST para el MVP.
-- Repositorio: un único monorepo para todos los proyectos; ResourceHub utilizará `apps/mobile` y `apps/api`, con documentación versionada en `docs/`.
-- No se creará un repositorio separado para frontend o backend.
+- Base de datos: PostgreSQL 19.0 (baseline del proyecto al 2026-12-03).
+- API REST.
+- Un único monorepo para los 10 microproyectos.
+- ResourceHub utilizará `apps/mobile` y `apps/api`.
+- Documentación en archivos Markdown versionados dentro de `docs/`; no se utilizará GitHub Wiki.
 
-## 11. Historias de usuario
+## 13. Historias de usuario
 
 | ID | Historia |
 |---|---|
-| US-01 | Iniciar sesión y mantener la sesión |
+| US-01 | Iniciar sesión y mantener sesión segura |
 | US-02 | Explorar recursos activos |
 | US-03 | Consultar detalle y disponibilidad |
 | US-04 | Crear una reserva |
@@ -172,31 +188,23 @@ Si se intenta abrir un recurso inactivo, eliminado o inexistente, mostrar una pa
 | US-06 | Cancelar una reserva propia |
 | US-07 | Administrar recursos |
 | US-08 | Registrarse y consultar/editar el perfil propio |
-| US-09 | Administrar el rol de otro usuario |
 
-Cada historia y sus tareas técnicas se rastrean en GitHub Issues. Ver `docs/github-backlog-index.md`.
+La asignación de ADMIN se realiza mediante un procedimiento manual controlado y no es una capacidad dentro de la app.
 
-## 12. Decisiones pendientes
+## 14. Decisión pendiente
 
-1. Política de selección de rol en el registro: se recomienda que los registros públicos creen USER y que solo un ADMIN existente eleve a otra persona a ADMIN. Si se requiere registro ADMIN, debe haber invitación o bootstrap controlado.
-2. Duración del refresh token y confirmación de que los 2 días aplican al access JWT.
-3. Duración mínima de una reserva e incrementos permitidos para hora de inicio/fin (por ejemplo, cada 30 minutos).
-4. Si el límite de 15 días aplica al inicio de la reserva o exige que el intervalo completo termine dentro de esos 15 días.
-5. Si categorías y departamentos se cargan exclusivamente de manera manual/seed o si se necesita una herramienta de administración.
-6. Confirmar si domicilio y teléfono son obligatorios en registro/perfil.
-7. Confirmar si el formulario descrito como “crear una reserva” se refiere al alta/edición del recurso (nombre, categoría y ubicación). El modelo propuesto lo interpreta como formulario de recurso.
-8. Confirmar si el listado de recursos del perfil ADMIN debe mostrar todos los recursos del sistema o solo los que dio de alta ese administrador.
+Solo queda por resolver la duración mínima de una reserva y la granularidad permitida para los horarios de inicio/fin (por ejemplo, incrementos de 30 minutos).
 
-## 13. Definition of Done del análisis
+## 15. Definition of Done del análisis
 
-- [x] Problema, actores y objetivo del producto definidos.
-- [x] Alcance de organización única definido.
+- [x] Problema, actores y alcance definidos.
+- [x] Registro público crea USER por defecto; no existe selector de rol.
+- [x] Promoción a ADMIN fuera de la app mediante procedimiento manual.
+- [x] Todos los campos personales son obligatorios.
+- [x] Catálogos de departamentos y categorías se cargan manualmente.
+- [x] Recursos con estados ACTIVE/INACTIVE/DELETED.
+- [x] Eliminación lógica e historial persistente.
 - [x] Restricciones de calendario, cancelación y concurrencia documentadas.
-- [x] Datos personales y campos controlados documentados.
-- [x] Comportamiento de recursos inactivos/eliminados e historial documentado.
-- [x] Manejo global de carga, errores y sesión documentado.
-- [ ] Política de rol en el registro resuelta.
-- [ ] Duración del refresh token y política de renovación resueltas.
-- [ ] Duración mínima y granularidad de reserva resueltas.
-- [ ] Catálogos y obligatoriedad de campos personales confirmados.
-- [ ] Pantallas actualizadas revisadas.
+- [x] Access/refresh y expiración de sesión documentados.
+- [x] Dirección visual de pantallas aprobada; registro sin selector de rol.
+- [ ] Duración mínima y granularidad de reserva definidas.
