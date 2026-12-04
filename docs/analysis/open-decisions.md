@@ -34,4 +34,4 @@ No quedan decisiones funcionales abiertas para el MVP a fecha 2026-12-03.
 
 ## Seguridad
 
-La política de sesión está justificada en [ADR-001](../decisions/ADR-001-session-management.md). La eliminación lógica de recursos está justificada en [ADR-002](../decisions/ADR-002-resource-soft-delete.md).
+La política de sesión está justificada en [ADR-001](../decisions/ADR-001-session-management.md). La eliminación lógica de recursos está justificada en [ADR-002](../decisions/ADR-002-resource-soft-delete.md). Las reglas de intervalo de reserva están formalizadas en [ADR-003](../decisions/ADR-003-reservation-time-windows.md).
