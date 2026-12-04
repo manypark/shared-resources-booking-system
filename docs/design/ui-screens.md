@@ -1,76 +1,76 @@
 # ResourceHub - MVP Mobile Screen Specification
 
-This file is the source of truth for screen scope. Figma reference assets are versioned separately and imported for visual review.
+The visual direction is approved. This file defines screen behavior for implementation.
 
 ## User flow
-
-1. Register or sign in.
-2. Browse active resources.
-3. Open resource details and inspect availability.
-4. Review and confirm a reservation.
-5. View reservation history and cancel own eligible reservations.
-6. View/edit own profile.
+1. Register (role assigned by system; no role selector).
+2. Sign in.
+3. Browse active resources.
+4. Open resource detail and inspect availability.
+5. Review and confirm reservation.
+6. View reservation history and cancel own eligible reservations.
+7. View/edit own profile.
 
 ## Admin flow
-
 1. Sign in as ADMIN.
 2. View/edit personal profile.
-3. Inspect active and inactive resources.
-4. Create, edit, deactivate or delete resources.
-5. Open the role-management capability to change another user's role.
+3. Inspect all ACTIVE and INACTIVE resources.
+4. Create, edit, deactivate or soft-delete resources.
 
 ## Screen inventory
 
 | ID | Screen | Description | Story |
 |---|---|---|---|
 | 01 | Login | Email/password sign-in | US-01 |
-| 02 | Register | Personal data, department, role policy, password | US-08 |
-| 03 | Resource catalog | Search/filter active resources, category SVG | US-02 |
-| 04 | Resource detail & availability | Weekday calendar and times 08:00–17:00, 15-day horizon, 1h lead time | US-03 |
+| 02 | Register | All required personal fields, department catalog, password and confirmation; role assigned as USER by API | US-08 |
+| 03 | Resource catalog | Search/filter ACTIVE resources, category SVG | US-02 |
+| 04 | Resource detail & availability | Weekday calendar, 08:00–17:00, 15-day horizon and 1h lead time | US-03 |
 | 05 | Reservation confirmation | Summary and confirm action | US-04 |
-| 06 | My reservations | Upcoming/history, cancel only >=15 min before start | US-05, US-06 |
-| 07 | Admin resource catalog | Active/inactive resources | US-07 |
-| 08 | Resource create/edit | Same form; name/category, optional location for Room only; delete action in edit mode; no capacity | US-07 |
-| 09 | Resource unavailable | Centered SVG and unavailable message for inactive/deleted/missing resource | US-03 |
-| 10 | User profile | Personal information; editable by owner, role read-only | US-08 |
-| 11 | Admin profile | Personal information plus active/inactive resources | US-08 |
+| 06 | My reservations | Upcoming/history, snapshot-based resource display, cancel only >=15 min before start | US-05, US-06 |
+| 07 | Admin resource catalog | All ACTIVE and INACTIVE resources; no DELETED resources | US-07 |
+| 08 | Resource create/edit | Shared form; name/category, optional location only for Room; delete action in edit mode performs soft delete; no capacity | US-07 |
+| 09 | Resource unavailable | Centered SVG and unavailable message for INACTIVE/DELETED/missing resource | US-03 |
+| 10 | User profile | All personal information; owner edits personal fields; role read-only | US-08 |
+| 11 | Admin profile | Personal information plus all ACTIVE/INACTIVE resources | US-08 |
+
+There is no in-app screen for changing a user's role. New users are always USER. ADMIN promotion is a controlled manual database operation.
 
 ## Global interaction patterns
 
 ### Loading overlay
-Do not navigate to standalone loading pages. Keep the current screen visible with a blocking overlay and animation while an operation is in progress. Disable repeated submissions while the overlay is active.
+Keep the current screen visible with a blocking overlay and animation while an operation is in progress. Disable repeated submissions.
 
 ### Toasts
-- Use a generic error toast for ordinary failures.
-- Reservation conflict (HTTP 409) is special: indicate the selected slot was just reserved, refresh availability and display the occupied interval.
-- Refresh-token failure clears local session and redirects to login.
+- Generic toast for ordinary failures.
+- Reservation conflict (HTTP 409): indicate the slot was just reserved, refresh availability and show it as occupied.
+- Refresh-token failure: clear local session and redirect to login.
 
 ### Date/time picker
 - Disable Saturday and Sunday.
-- Disable dates before the one-hour minimum lead time and beyond 15 days.
-- Offer only reservation intervals fully within Monday–Friday 08:00–17:00.
-- Do not offer overlapping intervals.
-- The API must repeat all validation; Flutter filtering is UX only.
+- Disable dates before the one-hour lead-time threshold and beyond 15 days.
+- Offer only intervals fully inside Monday-Friday 08:00–17:00.
+- Do not offer occupied intervals.
+- API repeats every validation.
 
 ### Resource categories and icons
-A category is selected from a controlled catalog and maps to one known SVG asset. The UI must not allow free-form category names. Capacity is not part of the product and must not appear.
+A category comes from a controlled catalog mapped to one SVG. No free-form category and no capacity field.
 
 ### Room location
-The resource form shows an optional location field only when category = Room. For other categories, hide the field and omit it from submitted data.
+Show optional location only when category = Room. Hide and omit it for other categories.
 
-### Deleted resource history
-User reservation history must render resource details from the immutable reservation snapshot when the original resource no longer exists. The detail route for the removed resource shows the Resource Unavailable screen instead of failing.
+### Resource deletion/history
+Delete means soft delete: resource status becomes DELETED, hidden from catalog and admin active/inactive list. Reservation retains resource FK and immutable booking-time snapshot. A detail route for DELETED/INACTIVE resource shows Resource Unavailable; historical reservation remains readable.
 
 ## Visual review checklist
-
-- [ ] Registration form and role policy are clear and secure.
-- [ ] USER and ADMIN profile views are distinct and correct.
-- [ ] Admin profile shows active and inactive resource list.
-- [ ] Resource create/edit uses one form and displays Delete only in edit mode.
-- [ ] Category determines SVG; no capacity field exists.
-- [ ] Room-only location is optional.
+- [x] Overall visual direction approved.
+- [ ] Register does not offer role selector.
+- [ ] All personal fields are required.
+- [ ] USER and ADMIN profile views are distinct.
+- [ ] Admin profile shows all ACTIVE/INACTIVE resources, never DELETED.
+- [ ] Resource form has no capacity and only Room shows optional location.
+- [ ] Delete action performs soft delete.
 - [ ] Resource Unavailable state exists.
-- [ ] Calendar disables weekends and dates outside the 15-day/1-hour window.
-- [ ] Time options are inside 08:00–17:00 and skip occupied slots.
-- [ ] Conflict toast refreshes the availability.
-- [ ] Loading is an overlay, never a separate loading page.
+- [ ] Calendar disables weekends and dates outside 15-day/1-hour window.
+- [ ] Time slots stay within 08:00–17:00 and skip occupied intervals.
+- [ ] Conflict toast refreshes availability.
+- [ ] Loading uses an overlay.
