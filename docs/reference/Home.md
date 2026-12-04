@@ -16,5 +16,6 @@ This folder contains version-controlled reference documents. It is part of the p
 
 ## Source of truth
 Detailed requirements: `docs/analysis/problem-analysis.md`  
-Open product decision: `docs/analysis/open-decisions.md`  
-Screen behavior: `docs/design/ui-screens.md`
+Functional decisions: `docs/analysis/open-decisions.md`  
+Screen behavior: `docs/design/ui-screens.md`  
+Architecture decisions: `docs/decisions/`
