@@ -14,6 +14,11 @@ This folder contains version-controlled reference documents. It is part of the p
 - [Testing Strategy](Testing-Strategy.md)
 - [Setup Guide](Setup-Guide.md)
 
+## Architecture Decision Records
+- [ADR-001 - Session management](../decisions/ADR-001-session-management.md)
+- [ADR-002 - Resource soft delete](../decisions/ADR-002-resource-soft-delete.md)
+- [ADR-003 - Reservation time windows](../decisions/ADR-003-reservation-time-windows.md)
+
 ## Source of truth
 Detailed requirements: `docs/analysis/problem-analysis.md`  
 Functional decisions: `docs/analysis/open-decisions.md`  
