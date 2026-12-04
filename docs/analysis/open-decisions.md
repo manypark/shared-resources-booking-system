@@ -1,20 +1,24 @@
-# ResourceHub - Open Product Decisions
+# ResourceHub - Decisión de producto pendiente
 
-Decisions below must be resolved before architecture is finalized or implementation begins in the affected area.
+Solo queda una decisión funcional por resolver antes de cerrar completamente el análisis:
 
-| ID | Topic | Recommended default | Why it matters |
+| ID | Tema | Pregunta | Ejemplo de opciones |
 |---|---|---|---|
-| PD-01 | Public registration role | New registrations become USER; an existing ADMIN grants ADMIN to another user | Prevents privilege escalation |
-| PD-02 | Refresh token lifetime | Define an explicit lifetime (e.g. 30 days) and rotation/revocation rules; keep refresh tokens in secure storage | Defines session security and lifecycle |
-| PD-03 | Access JWT lifetime | User requested 2 days. Reconsider shorter lifetime for production | A stolen access token remains usable until expiry |
-| PD-04 | Reservation length and increments | Choose a minimum duration and allowed time increments (e.g. 30-minute increments) | Needed to render slots and validate server-side |
-| PD-05 | 15-day horizon | Clarify whether reservation start or reservation end must fall within the next 15 days | Boundary validation |
-| PD-06 | Catalog administration | Load category and department records through seeds/manual maintenance for MVP; no free-text UI | Controlled values and SVG mapping |
-| PD-07 | Profile requiredness | Confirm whether address and phone are mandatory | Registration/profile validation |
-| PD-08 | Resource deletion | Delete resource row; set reservation.resource_id NULL and render immutable snapshot (name/category/icon/location) | Preserves history without broken joins |
-| PD-09 | Meaning of resource form | Interpret the name/category/room-location form as resource creation/editing, not a reservation form | Avoids incorrect domain fields |
-| PD-10 | Admin resource list | Show all active and inactive resources to any ADMIN, unless it should be limited to resources created by that admin | Defines admin visibility |
+| PD-01 | Duración y granularidad de la reserva | ¿Cuál es la duración mínima y qué incrementos se permiten al iniciar/finalizar? | Mínimo 30 o 60 minutos; inicio/fin cada 30 o 60 minutos |
 
-## Important interpretation
+## Decisiones ya cerradas
 
-“Minimum 1 hour before” is interpreted as a minimum lead time: a reservation start must be at least one hour after the current instant. It does **not** define a one-hour minimum reservation duration. That duration and slot increment remain separate decisions.
+- Registro público; toda cuenta nueva se crea como USER.
+- No hay selector de rol ni gestión de roles en la app. La promoción a ADMIN se hace manualmente mediante procedimiento controlado en base de datos.
+- Todos los campos personales son obligatorios: nombres, apellidos, domicilio, teléfono, correo y departamento.
+- Los catálogos de departamentos/categorías se cargan manualmente; la app selecciona valores existentes.
+- El horizonte limita el inicio de la reserva a los próximos 15 días.
+- Zona horaria: `America/Mexico_City`; los timestamps se guardan en UTC.
+- Los recursos usan soft delete: status DELETED y deleted_at; el registro permanece en la base de datos.
+- Las reservas conservan FK al recurso y snapshot JSONB inmutable.
+- El perfil ADMIN lista todos los recursos ACTIVE e INACTIVE, pero no DELETED.
+- Sesión: access JWT de 10 min, idle timeout de 30 min, absoluto de 8 h y refresh token rotativo.
+
+## Fuente de seguridad
+
+OWASP OAuth2 recomienda tokens de acceso de corta duración y proteger los refresh tokens con rotación o sender-constraining. OWASP Session Management indica rangos comunes de 15–30 min de inactividad para bajo riesgo y 4–8 h de timeout absoluto para una jornada de oficina. ResourceHub adopta 10 min / 30 min / 8 h como política concreta del producto.
