@@ -37,6 +37,9 @@ Admin resource list returns ACTIVE and INACTIVE, not DELETED.
 ## Contract rules
 - Derive the current user from authenticated context; never trust a client-supplied userId for self-service operations.
 - Map reservation collisions to HTTP 409.
+- Validate each reservation as a single local-calendar-day interval, minimum 30 minutes, start at least one hour after request time, start within the next 15 days, and end no later than 17:00 local time.
+- Do not enforce fixed 30-minute start/end increments; accept minute-level times when the interval satisfies all other rules.
+- Multi-day resource use is represented by multiple independent reservation records, one per date.
 - Other errors use controlled generic messages.
 - Reservation history renders from immutable resource_snapshot.
 - Only the reservation creator can cancel; admin role does not bypass this invariant.
