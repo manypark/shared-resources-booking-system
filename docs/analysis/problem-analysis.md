@@ -1,7 +1,7 @@
 # ResourceHub - Análisis funcional aprobado
 
 **Última actualización:** 2026-12-03  
-**Estado:** Análisis funcional aprobado; queda pendiente definir duración mínima y granularidad de reserva.  
+**Estado:** Análisis funcional aprobado; duración y límites de reserva definidos.  
 **Repositorio:** monorepo único `manypark/shared-resources-booking-system`
 
 ## 1. Descripción del producto
@@ -111,20 +111,28 @@ La API `DELETE /admin/resources/:id` hará un **soft delete** (actualización de
 3. Solo el creador puede cancelarla. Un ADMIN no puede cancelar reservas ajenas.
 4. La hora de inicio debe estar al menos 1 hora después del momento actual.
 5. La hora de inicio debe estar dentro de los siguientes 15 días.
-6. El horario permitido es lunes a viernes, 08:00–17:00 en la zona de negocio.
-7. El intervalo completo debe quedar dentro del horario; puede terminar a las 17:00, no después.
-8. No se permiten intervalos solapados para el mismo recurso.
-9. El creador puede cancelar mientras falten al menos 15 minutos para el inicio. Dentro de los últimos 15 minutos no puede cancelar.
-10. Un recurso INACTIVE o DELETED no acepta nuevas reservas.
+6. Cada reserva corresponde a un único día calendario local; no puede cruzar medianoche ni continuar al día siguiente.
+7. El horario permitido es lunes a viernes, 08:00–17:00 en la zona de negocio.
+8. La duración mínima de una reserva es de 30 minutos.
+9. No existe una duración máxima fija independiente: la hora final puede ser la que el usuario necesite, pero nunca después de las 17:00 del mismo día. La duración máxima depende de la hora de inicio elegida y del cierre diario.
+10. El usuario puede seleccionar horas y minutos libremente; no se exige una cuadrícula de bloques de 30 minutos. Los 30 minutos son la duración mínima, no el tamaño del incremento.
+11. No se permiten intervalos solapados para el mismo recurso.
+12. El creador puede cancelar mientras falten al menos 15 minutos para el inicio. Dentro de los últimos 15 minutos no puede cancelar.
+13. Un recurso INACTIVE o DELETED no acepta nuevas reservas.
+14. Para reservar un recurso varios días (por ejemplo, un automóvil), se crea una reserva independiente por cada día. Cada una debe cumplir por separado las reglas de horario, duración, anticipación y disponibilidad. No existe una reserva que abarque varios días.
 
-### Calendario Flutter
-Flutter deshabilita sábados y domingos, fechas anteriores al margen de una hora y posteriores al horizonte de 15 días; solo ofrece intervalos dentro de lunes-viernes 08:00–17:00 y slots no ocupados. La API vuelve a validar cada regla; Flutter no es la autoridad.
+### Selector de fecha y horario en Flutter
+Flutter deshabilita sábados y domingos, fechas anteriores al margen de una hora y fechas cuyo inicio excede el horizonte de 15 días. Para una fecha seleccionada, el usuario elige una hora de inicio y una hora final, con precisión de minutos y sin incrementos fijos de 30 minutos. El selector debe impedir o marcar como inválida una hora final posterior a las 17:00. También debe validar que la duración sea de al menos 30 minutos, que el inicio respete la anticipación mínima de una hora y que el intervalo no se solape con una reserva existente.
+
+El intervalo máximo no es un número fijo de horas: depende de la hora de inicio y termina como máximo a las 17:00 del mismo día. Por ejemplo, una reserva creada previamente para iniciar a las 12:00 puede durar hasta 5 horas, terminando a las 17:00. Si en cambio son las 12:00 al momento de crearla, la regla de anticipación mínima exige que comience como pronto a las 13:00; por eso, ese día quedan como máximo 4 horas reservables. La API vuelve a validar cada regla; Flutter no es la autoridad.
 
 ### Concurrencia y conflicto
 Si dos solicitudes concurrentes intentan reservar intervalos solapados del mismo recurso, solo una se confirma y la otra obtiene HTTP 409. Flutter muestra un mensaje específico de que el horario acaba de ser reservado y actualiza automáticamente la disponibilidad. La garantía debe estar en la transacción/persistencia y probarse con concurrencia; no basta una consulta previa.
 
-### Intervalos
-Se usarán intervalos semiabiertos `[start, end)`, lo que permite reservas contiguas sin solapamiento. La duración mínima y la granularidad de inicio/fin siguen pendientes.
+### Intervalos y reservas de varios días
+Se usarán intervalos semiabiertos `[start, end)`, lo que permite reservas contiguas sin solapamiento (por ejemplo, 10:00–11:00 y 11:00–12:00). La duración debe ser de al menos 30 minutos. Inicio y fin pueden elegirse libremente con precisión de minutos; no se fuerza que coincidan con bloques de 30 minutos. El fin debe ser posterior al inicio y no puede superar las 17:00 del mismo día.
+
+No existen reservas multi-día. Si se requiere disponer de un automóvil durante tres días laborables, se crean tres reservas independientes, una por cada fecha, cada una con su propio intervalo dentro del horario 08:00–17:00 y dentro del horizonte de 15 días. Sábados y domingos no admiten reservas.
 
 ## 9. Tiempo y zona horaria
 
@@ -191,9 +199,9 @@ Si se abre un recurso INACTIVE, DELETED o inexistente, mostrar Resource Unavaila
 
 La asignación de ADMIN se realiza mediante un procedimiento manual controlado y no es una capacidad dentro de la app.
 
-## 14. Decisión pendiente
+## 14. Estado de decisiones funcionales
 
-Solo queda por resolver la duración mínima de una reserva y la granularidad permitida para los horarios de inicio/fin (por ejemplo, incrementos de 30 minutos).
+No quedan decisiones funcionales abiertas para el MVP. La duración mínima es de 30 minutos; la hora de inicio y final se selecciona libremente con precisión de minutos y sin incrementos obligatorios. El límite máximo es el cierre de la jornada a las 17:00 del mismo día. Para reservar varios días se crean reservas independientes por fecha.
 
 ## 15. Definition of Done del análisis
 
