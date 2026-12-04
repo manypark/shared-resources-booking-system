@@ -10,6 +10,7 @@ This folder contains version-controlled reference documents. It is part of the p
 
 ## Engineering
 - [Architecture Overview](Architecture-Overview.md)
+- [Domain Map and Bounded Contexts](../architecture/domain-map.md)
 - [API Contract](API-Contract.md)
 - [Testing Strategy](Testing-Strategy.md)
 - [Setup Guide](Setup-Guide.md)
@@ -23,4 +24,5 @@ This folder contains version-controlled reference documents. It is part of the p
 Detailed requirements: `docs/analysis/problem-analysis.md`  
 Functional decisions: `docs/analysis/open-decisions.md`  
 Screen behavior: `docs/design/ui-screens.md`  
+Strategic domain map: `docs/architecture/domain-map.md`  
 Architecture decisions: `docs/decisions/`
