@@ -11,8 +11,11 @@ All public registrations create USER by default. ADMIN promotion is a manual, co
 ## Core rules
 - Reservation confirmation is immediate.
 - Reservations must start at least one hour ahead and within the next 15 days.
-- Minimum reservation duration is 30 minutes. Start/end times are freely selected with minute precision, but each reservation must start and end on the same day and end no later than 17:00.
-- Availability is Monday-Friday, 08:00-17:00 in `America/Mexico_City`; a multi-day requirement is fulfilled through one independent reservation per day.
+- Minimum reservation duration is 30 minutes.
+- Start and end times are freely selected with minute precision; no fixed 30-minute increments.
+- Each reservation must start and end on the same local date, Monday-Friday, in 08:00–17:00 hours in `America/Mexico_City`.
+- End time may be 17:00 but not later; maximum duration is therefore the time remaining until 17:00 for the chosen start.
+- Multi-day use (for example, a car for three weekdays) requires one independent reservation per date. There is no overnight or multi-day reservation record.
 - Only the reservation creator may cancel, and only when at least 15 minutes remain before start.
 - Concurrent overlapping reservations for one resource cannot both succeed.
 - Resource lifecycle: ACTIVE, INACTIVE, DELETED. Delete in the app is logical, not physical.
