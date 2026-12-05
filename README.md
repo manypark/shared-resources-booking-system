@@ -1,51 +1,51 @@
 # ResourceHub - Shared Resources Booking System
 
-ResourceHub is the first microproject in a learning portfolio of 10 projects. All 10 projects share **one GitHub monorepo**; no repository will be created per project or per frontend/backend.
+ResourceHub es una aplicación para administrar y reservar recursos compartidos dentro de una organización. Este repositorio está dedicado exclusivamente a ResourceHub.
 
-ResourceHub uses Flutter, NestJS and PostgreSQL for a single organization/instance (no multitenancy).
+**Política del portafolio:** cada proyecto de aprendizaje tendrá su propio repositorio independiente. El portafolio podrá crecer según los objetivos; no existe el compromiso de desarrollar diez proyectos ni de alojarlos todos en este repositorio.
+
+ResourceHub utiliza Flutter, NestJS y PostgreSQL para una organización/instancia (sin multitenancy).
 
 ## Product scope
 
-- Public registration; every new account is assigned USER by default.
-- No role selector or role-management UI. ADMIN promotion is a controlled manual database operation.
-- All profile fields are required: first names, surnames, address, phone, email and department. Role is assigned by the system.
-- Users can view/edit their own personal profile.
-- Department and resource-category catalogs are manually loaded; the app selects existing values.
-- Resource category maps to a predefined SVG.
-- Resources have ACTIVE, INACTIVE and DELETED lifecycle states.
-- Admin profile lists all ACTIVE and INACTIVE resources, never DELETED ones.
-- Delete in the resource form is a soft delete; history remains intact.
-- Reservations: Monday-Friday, 08:00–17:00 in America/Mexico_City; start at least one hour ahead and within the next 15 days.
-- Minimum reservation duration is 30 minutes. Start and end can be chosen freely with minute precision; there are no fixed 30-minute increments.
-- A reservation must begin and end on the same day and finish no later than 17:00. Multi-day use requires one reservation per day.
-- Only the reservation creator may cancel, at least 15 minutes before start.
-- Overlapping concurrent reservations cannot both succeed.
-- Authentication policy: 10-minute access JWT, refresh rotation, 30-minute idle timeout and 8-hour absolute session lifetime.
+- Registro público; cada cuenta nueva recibe USER por defecto.
+- No hay selector ni gestión de roles dentro de la app. La promoción a ADMIN es un procedimiento manual controlado en base de datos.
+- Todos los campos del perfil son obligatorios: nombres, apellidos, domicilio, teléfono, correo y departamento. El rol lo asigna el sistema.
+- Cada usuario consulta y edita su propio perfil.
+- Los catálogos de departamentos y categorías de recursos se cargan manualmente.
+- Cada categoría de recurso se asocia a un SVG predefinido.
+- Estados de recurso: ACTIVE, INACTIVE y DELETED.
+- La eliminación de recursos es lógica (soft delete); se conserva el historial.
+- Reservas: lunes a viernes, 08:00–17:00 en America/Mexico_City; inicio al menos una hora adelante y dentro de los próximos 15 días.
+- Duración mínima de 30 minutos; selección libre con precisión de minutos, sin incrementos fijos.
+- Cada reserva empieza y termina el mismo día y no finaliza después de las 17:00.
+- Solo el creador puede cancelar, con al menos 15 minutos antes del inicio.
+- Reservas solapadas concurrentes no pueden confirmarse ambas.
+- Sesión: access JWT de 10 minutos, inactividad de 30 minutos, duración absoluta de 8 horas y refresh token rotativo.
 
-## Technology baseline
+## Technology
 
 - Flutter / Dart
 - NestJS / TypeScript
-- PostgreSQL 19.0
+- PostgreSQL
 - REST API
 
-## Monorepo structure
+## Repository structure
 
-```text
-apps/
-  mobile/       # ResourceHub Flutter app
-  api/          # ResourceHub NestJS API
-docs/
-  analysis/
-  design/
-  decisions/
-  operations/
-  reference/    # Markdown project reference pages; no GitHub Wiki
-.github/
-  ISSUE_TEMPLATE/
-```
+    apps/
+      mobile/       # Flutter app
+      api/          # NestJS API
+    docs/
+      analysis/
+      architecture/
+      design/
+      decisions/
+      operations/
+      reference/
+    .github/
+      ISSUE_TEMPLATE/
 
-Future microprojects will live in separate folders within this same monorepo.
+El backend es un monolito modular con tres Bounded Contexts. Flutter y la API son aplicaciones separadas dentro de este mismo repositorio.
 
 ## Project tracking
 
@@ -56,13 +56,14 @@ Future microprojects will live in separate folders within this same monorepo.
 ## Core documentation
 
 - [Functional analysis](docs/analysis/problem-analysis.md)
+- [Domain, contracts and architecture baseline](docs/architecture/domain-and-architecture.md)
+- [Domain map and Bounded Contexts](docs/architecture/domain-map.md)
 - [Open product decisions](docs/analysis/open-decisions.md)
 - [Screen specification](docs/design/ui-screens.md)
-- [ADR template](docs/decisions/ADR-template.md)
 - [ADR-001: Session management](docs/decisions/ADR-001-session-management.md)
 - [ADR-002: Resource soft delete](docs/decisions/ADR-002-resource-soft-delete.md)
 - [ADR-003: Reservation time windows](docs/decisions/ADR-003-reservation-time-windows.md)
 - [Admin provisioning procedure](docs/operations/admin-provisioning.md)
 - [Reference documentation index](docs/reference/Home.md)
 
-No GitHub Wiki will be used. All documentation is version-controlled under `docs/`.
+All documentation is version-controlled under docs/; no GitHub Wiki is used.
