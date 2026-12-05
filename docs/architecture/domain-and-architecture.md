@@ -69,7 +69,7 @@ Propiedades: UserId, Email, PasswordHash, Role, Profile (UserProfile), CreatedAt
 
 UserProfile agrupa nombres, apellidos, domicilio, teléfono y DepartmentId. Email tiene un único valor canónico en User; el perfil lo presenta como dato de contacto, pero no lo duplica.
 
-Comportamientos: registrar cuenta, actualizar perfil y cambiar credenciales mediante flujo controlado. El registro asigna siempre USER; el rol no se cambia desde la app.
+Comportamientos: registrar cuenta y actualizar el perfil propio. El registro asigna siempre USER; el rol no se cambia desde la app. Un flujo de cambio/recuperación de contraseña no se agrega al MVP sin definir antes sus requisitos.
 
 Invariantes:
 - Correo válido y único; la unicidad global se protege también con UNIQUE en PostgreSQL.
