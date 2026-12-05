@@ -2,7 +2,7 @@
 
 **Última actualización:** 2026-12-03  
 **Estado:** Análisis funcional aprobado; duración y límites de reserva definidos.  
-**Repositorio:** monorepo único `manypark/shared-resources-booking-system`
+**Repositorio:** `manypark/shared-resources-booking-system`, dedicado exclusivamente a ResourceHub.
 
 ## 1. Descripción del producto
 
@@ -180,8 +180,9 @@ Si se abre un recurso INACTIVE, DELETED o inexistente, mostrar Resource Unavaila
 - Backend: NestJS / TypeScript.
 - Base de datos: PostgreSQL 19.0 (baseline del proyecto al 2026-12-03).
 - API REST.
-- Un único monorepo para los 10 microproyectos.
-- ResourceHub utilizará `apps/mobile` y `apps/api`.
+- Este repositorio contiene únicamente ResourceHub.
+- Cada proyecto independiente del portafolio tendrá su propio repositorio; no existe un compromiso de desarrollar diez proyectos.
+- ResourceHub utilizará `apps/mobile` y `apps/api` dentro de este repositorio.
 - Documentación en archivos Markdown versionados dentro de `docs/`; no se utilizará GitHub Wiki.
 
 ## 13. Historias de usuario
@@ -215,4 +216,4 @@ No quedan decisiones funcionales abiertas para el MVP. La duración mínima es d
 - [x] Restricciones de calendario, cancelación y concurrencia documentadas.
 - [x] Access/refresh y expiración de sesión documentados.
 - [x] Dirección visual de pantallas aprobada; registro sin selector de rol.
-- [ ] Duración mínima y granularidad de reserva definidas.
+- [x] Duración mínima y granularidad de reserva definidas.
