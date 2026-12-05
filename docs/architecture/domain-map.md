@@ -2,7 +2,7 @@
 
 - Estado: Bounded Contexts aprobados; lenguaje ubicuo y relaciones definidos como baseline estratégico v1
 - Fecha: 2026-12-04
-- Alcance: diseño estratégico DDD. El modelo táctico (entidades, Value Objects, Aggregates y Domain Services) se documenta por separado.
+- Alcance: diseño estratégico DDD. El modelo táctico, los contratos y los árboles de carpetas se consolidan en [Dominio, contratos y arquitectura](domain-and-architecture.md).
 
 ## 1. Dominio
 
@@ -190,16 +190,11 @@ Resource Management no calcula la disponibilidad por intervalo. Reservations es 
 - Los identificadores y DTOs de integración no sustituyen ni filtran los modelos de dominio de cada contexto.
 - El mecanismo técnico para coordinar una reserva concurrente con un cambio simultáneo del estado del recurso se resolverá durante el diseño táctico y de persistencia. La regla funcional permanece: una reserva nueva solo puede aceptarse para un recurso ACTIVE.
 
-## 6. Decisiones que se desarrollarán en el diseño táctico
+## 6. Relación con el diseño táctico
 
-Este documento no declara todavía los Aggregates definitivos. El siguiente diseño debe determinar:
-- Aggregate Roots y límites transaccionales.
-- Entidades y Value Objects por contexto.
-- Invariantes que deben protegerse dentro de cada Aggregate.
-- Reglas que cruzan Aggregates y su garantía en PostgreSQL.
-- Domain Services y contratos de aplicación necesarios.
+El diseño táctico aprobado —Aggregates, Aggregate Roots, Value Objects, invariantes, políticas, contratos de contexto y Repository— está documentado en [Dominio, contratos y arquitectura](domain-and-architecture.md). La estructura física de carpetas allí descrita es la propuesta objetivo para backend y frontend.
 
-Los principales candidatos iniciales son User, Session, Resource y Reservation, pero cada uno debe justificarse por sus invariantes y ciclo de vida, no solo por ser una entidad.
+La implementación concreta, los límites transaccionales en PostgreSQL, el esquema SQL, las migraciones y las pruebas se desarrollarán durante los siguientes días.
 
 ## 7. Restricciones funcionales de referencia
 
