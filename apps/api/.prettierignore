@@ -1,0 +1,6 @@
+# Prisma generated client
+src/shared/infrastructure/database/generated/
+
+# Build and test artifacts
+dist/
+coverage/

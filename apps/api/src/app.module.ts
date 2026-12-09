@@ -8,7 +8,7 @@ import { IdentityAccessModule } from './contexts/identity-access/identity-access
 import { ResourceManagementModule } from './contexts/resource-management/resource-management.module.js';
 
 @Module({
-  imports     : [
+  imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: resolve(process.cwd(), '../../.env'),
@@ -17,7 +17,7 @@ import { ResourceManagementModule } from './contexts/resource-management/resourc
     IdentityAccessModule,
     ResourceManagementModule,
   ],
-  controllers : [],
-  providers   : [],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
