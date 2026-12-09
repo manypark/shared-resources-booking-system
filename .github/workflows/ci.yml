@@ -13,7 +13,7 @@ permissions:
 jobs:
   backend:
     name: Backend - NestJS
-    runs-on: ubuntu:27.04
+    runs-on: ubuntu-26.04
 
     services:
       postgres:
@@ -71,7 +71,7 @@ jobs:
 
   frontend:
     name: Frontend - Flutter
-    runs-on: ubuntu:27.04
+    runs-on: ubuntu-26.04
 
     defaults:
       run:
