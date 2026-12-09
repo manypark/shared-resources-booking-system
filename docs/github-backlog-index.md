@@ -9,6 +9,9 @@ Repository: https://github.com/manypark/shared-resources-booking-system
 - [#37 Review and approve scope/business rules](https://github.com/manypark/shared-resources-booking-system/issues/37)
 - [#38 Review UX flows and screen references](https://github.com/manypark/shared-resources-booking-system/issues/38)
 
+## Día 3
+Las actividades de preparación del entorno, inicialización de NestJS/Flutter, configuración de PostgreSQL/Prisma, navegación y CI quedaron registradas como completadas en el checklist de [Epic #1](https://github.com/manypark/shared-resources-booking-system/issues/1). No se crearon issues técnicas separadas para este día.
+
 ## User Stories and technical tasks
 
 ### US-01 - Authentication and session
