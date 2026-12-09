@@ -50,10 +50,11 @@ Use GitHub's native **Add sub-issue** action where available. Task-to-story mapp
 
 ## 6. Suggested initial status
 
-- Epic #1: Ready for remaining product decision and architecture planning.
-- Stories: Backlog.
-- #37 and #38: In Progress while confirming the last remaining slot duration decision and checking the revised registration behavior in the accepted design.
-- Technical tasks: Backlog until architecture is accepted.
+- Epic #1: Ready for implementation planning.
+- Stories: Backlog unless actively selected for development.
+- #37 and #38: Closed as completed (Day 1).
+- Day 2 architecture and Day 3 environment/setup activities: completed and recorded in Epic #1.
+- Technical tasks: Backlog until their implementation starts.
 
 ## 7. Operating rules
 
