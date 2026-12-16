@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Resource } from './resource.js';
 import { ResourceId } from '../value-objects/resource-id.js';
 import { ResourceName } from '../value-objects/resource-name.js';
-import { RESOURCE_STATUS } from '../value-objects/resource-status.js';
+import { RESOURCE_STATUS, ResourceStatus } from '../value-objects/resource-status.js';
 import { ResourceLocation } from '../value-objects/resource-location.js';
 
 const createResource = (): Resource =>
@@ -155,5 +155,68 @@ describe('Resource', () => {
     resource.deactivate(updatedAt);
 
     expect(resource.updatedAt).toEqual(updatedAt);
+  });
+
+  it('restores an active resource', () => {
+    const resource = Resource.restore({
+      id: ResourceId.create('resource-1'),
+      name: ResourceName.create('Room A'),
+      categoryId: 'rooms',
+      location: ResourceLocation.create('Floor 2'),
+      status: ResourceStatus.active(),
+      createdAt: new Date('2026-12-10T08:00:00-06:00'),
+      updatedAt: new Date('2026-12-10T09:00:00-06:00'),
+      deletedAt: null,
+    });
+
+    expect(resource.status.value).toBe(RESOURCE_STATUS.ACTIVE);
+    expect(resource.updatedAt).toEqual(
+      new Date('2026-12-10T09:00:00-06:00'),
+    );
+  });
+
+  it('restores an inactive resource', () => {
+    const resource = Resource.restore({
+      id: ResourceId.create('resource-1'),
+      name: ResourceName.create('Room A'),
+      categoryId: 'rooms',
+      status: ResourceStatus.inactive(),
+      createdAt: new Date('2026-12-10T08:00:00-06:00'),
+      updatedAt: new Date('2026-12-10T09:00:00-06:00'),
+      deletedAt: null,
+    });
+
+    expect(resource.status.value).toBe(RESOURCE_STATUS.INACTIVE);
+  });
+
+  it('restores a deleted resource', () => {
+    const deletionDate = new Date('2026-12-10T09:00:00-06:00');
+
+    const resource = Resource.restore({
+      id: ResourceId.create('resource-1'),
+      name: ResourceName.create('Room A'),
+      categoryId: 'rooms',
+      status: ResourceStatus.deleted(),
+      createdAt: new Date('2026-12-10T08:00:00-06:00'),
+      updatedAt: deletionDate,
+      deletedAt: deletionDate,
+    });
+
+    expect(resource.status.value).toBe(RESOURCE_STATUS.DELETED);
+    expect(resource.deletedAt).toEqual(deletionDate);
+  });
+
+  it('rejects inconsistent deletion state', () => {
+    expect(() =>
+      Resource.restore({
+        id: ResourceId.create('resource-1'),
+        name: ResourceName.create('Room A'),
+        categoryId: 'rooms',
+        status: ResourceStatus.active(),
+        createdAt: new Date('2026-12-10T08:00:00-06:00'),
+        updatedAt: new Date('2026-12-10T09:00:00-06:00'),
+        deletedAt: new Date('2026-12-10T09:00:00-06:00'),
+      }),
+    ).toThrow(/status and deletion date are inconsistent/);
   });
 });
