@@ -11,6 +11,12 @@ export interface CreateResourceProps {
   createdAt: Date;
 }
 
+export interface RestoreResourceProps extends CreateResourceProps {
+  status: ResourceStatus;
+  updatedAt: Date;
+  deletedAt: Date | null;
+}
+
 export interface UpdateResourceDetailsProps {
   name: ResourceName;
   categoryId: string;
@@ -27,10 +33,14 @@ export const RESOURCE_ERROR_CODES = {
   RESOURCE_ALREADY_INACTIVE: 'RESOURCE_ALREADY_INACTIVE',
   RESOURCE_ALREADY_DELETED: 'RESOURCE_ALREADY_DELETED',
   RESOURCE_DELETED: 'RESOURCE_DELETED',
+  INVALID_UPDATED_AT: 'INVALID_UPDATED_AT',
+  UPDATED_AT_BEFORE_CREATED_AT: 'UPDATED_AT_BEFORE_CREATED_AT',
+  INVALID_DELETED_AT: 'INVALID_DELETED_AT',
+  DELETED_AT_BEFORE_CREATED_AT: 'DELETED_AT_BEFORE_CREATED_AT',
+  DELETION_STATE_MISMATCH: 'DELETION_STATE_MISMATCH',
 } as const;
 
-export type ResourceErrorCode =
-  (typeof RESOURCE_ERROR_CODES)[keyof typeof RESOURCE_ERROR_CODES];
+export type ResourceErrorCode = (typeof RESOURCE_ERROR_CODES)[keyof typeof RESOURCE_ERROR_CODES];
 
 export class ResourceDomainError extends Error {
   constructor(
@@ -91,6 +101,78 @@ export class Resource {
       props.location ?? null,
       createdAtMilliseconds,
     );
+  }
+
+  static restore(props: RestoreResourceProps): Resource {
+    
+    const categoryId = props.categoryId.trim();
+
+    if (!categoryId) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.INVALID_CATEGORY_ID,
+        'Resource category ID cannot be empty.',
+      );
+    }
+
+    const createdAt = props.createdAt.getTime();
+    const updatedAt = props.updatedAt.getTime();
+    const deletedAt = props.deletedAt?.getTime() ?? null;
+
+    if (!Number.isFinite(createdAt)) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.INVALID_CREATED_AT,
+        'Resource creation date must be valid.',
+      );
+    }
+
+    if (!Number.isFinite(updatedAt)) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.INVALID_UPDATED_AT,
+        'Resource update date must be valid.',
+      );
+    }
+
+    if (updatedAt < createdAt) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.UPDATED_AT_BEFORE_CREATED_AT,
+        'Resource update date cannot precede its creation date.',
+      );
+    }
+
+    if (deletedAt !== null && !Number.isFinite(deletedAt)) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.INVALID_DELETED_AT,
+        'Resource deletion date must be valid.',
+      );
+    }
+
+    if (deletedAt !== null && deletedAt < createdAt) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.DELETED_AT_BEFORE_CREATED_AT,
+        'Resource deletion date cannot precede its creation date.',
+      );
+    }
+
+    if (props.status.isDeleted() !== (deletedAt !== null)) {
+      throw new ResourceDomainError(
+        RESOURCE_ERROR_CODES.DELETION_STATE_MISMATCH,
+        'Resource status and deletion date are inconsistent.',
+      );
+    }
+
+    const resource = new Resource(
+      props.id,
+      props.name,
+      categoryId,
+      props.location ?? null,
+      createdAt,
+    );
+
+    resource.statusValue = props.status;
+    resource.updatedAtMilliseconds = updatedAt;
+    resource.deletedAtMilliseconds = deletedAt;
+
+    return resource;
   }
 
   updateDetails(props: UpdateResourceDetailsProps): void {

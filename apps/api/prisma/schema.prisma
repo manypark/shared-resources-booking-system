@@ -6,3 +6,149 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  USER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum ResourceStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+
+  @@map("resource_status")
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+
+  @@map("reservation_status")
+}
+
+model Department {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  users User[]
+
+  @@map("department")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  firstNames   String
+  lastNames    String
+  address      String
+  phone        String
+  departmentId String   @db.Uuid
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  department   Department    @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  sessions     Session[]
+  reservations Reservation[]
+
+  @@index([departmentId])
+  @@map("user")
+}
+
+model Session {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  lastActivityAt    DateTime  @default(now()) @db.Timestamptz(3)
+  absoluteExpiresAt DateTime  @db.Timestamptz(3)
+  revokedAt         DateTime? @db.Timestamptz(3)
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  refreshTokenFamily RefreshTokenFamily?
+
+  @@index([userId, revokedAt])
+  @@index([absoluteExpiresAt])
+  @@map("session")
+}
+
+model RefreshTokenFamily {
+  id        String    @id @default(uuid()) @db.Uuid
+  sessionId String    @unique @db.Uuid
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+
+  session Session        @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  tokens  RefreshToken[]
+
+  @@map("refresh_token_family")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime  @db.Timestamptz(3)
+  rotatedAt DateTime? @db.Timestamptz(3)
+
+  family RefreshTokenFamily @relation(fields: [familyId], references: [id], onDelete: Restrict)
+
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_token")
+}
+
+model ResourceCategory {
+  id             String   @id @default(uuid()) @db.Uuid
+  label          String   @unique
+  svgKey         String
+  allowsLocation Boolean
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  resources Resource[]
+
+  @@map("resource_category")
+}
+
+model Resource {
+  id         String         @id @default(uuid()) @db.Uuid
+  name       String
+  categoryId String         @db.Uuid
+  location   String?
+  status     ResourceStatus @default(ACTIVE)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+  deletedAt  DateTime?      @db.Timestamptz(3)
+
+  category     ResourceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reservations Reservation[]
+
+  @@index([status, categoryId])
+  @@map("resource")
+}
+
+model Reservation {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @db.Uuid
+  resourceId       String            @db.Uuid
+  startAt          DateTime          @db.Timestamptz(3)
+  endAt            DateTime          @db.Timestamptz(3)
+  status           ReservationStatus @default(CONFIRMED)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  cancelledAt      DateTime?         @db.Timestamptz(3)
+  resourceSnapshot Json              @db.JsonB
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  @@index([userId, startAt])
+  @@index([resourceId, status, startAt])
+  @@map("reservation")
+}
