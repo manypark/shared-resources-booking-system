@@ -23,6 +23,7 @@ export interface CreateReservationOutput {
 }
 
 export class CreateReservationUseCase {
+
   constructor(
     private readonly reservationRepository: ReservationRepository,
     private readonly resourceReader: ResourceReservationReader,
@@ -32,9 +33,8 @@ export class CreateReservationUseCase {
     private readonly idGenerator: IdGenerator,
   ) {}
 
-  async execute(
-    input: CreateReservationInput,
-  ): Promise<CreateReservationOutput> {
+  async execute( input: CreateReservationInput ): Promise<CreateReservationOutput> {
+    
     const now = this.clock.now();
 
     const period = ReservationPeriod.create(input.startAt, input.endAt);

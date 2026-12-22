@@ -8,4 +8,12 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/Department.js'
+export type * from './models/User.js'
+export type * from './models/Session.js'
+export type * from './models/RefreshTokenFamily.js'
+export type * from './models/RefreshToken.js'
+export type * from './models/ResourceCategory.js'
+export type * from './models/Resource.js'
+export type * from './models/Reservation.js'
 export type * from './commonInputTypes.js'

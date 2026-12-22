@@ -1,10 +1,7 @@
 import { ReservationId } from '../value-objects/reservation-id.js';
 import { ReservationPeriod } from '../value-objects/reservation-period.js';
 import { ReservationSnapshot } from '../value-objects/reservation-snapshot.js';
-import {
-  RESERVATION_STATUS,
-  type ReservationStatus,
-} from '../value-objects/reservation-status.js';
+import { RESERVATION_STATUS, type ReservationStatus } from '../value-objects/reservation-status.js';
 
 const MINIMUM_CANCELLATION_NOTICE_MS = 15 * 60 * 1_000;
 
@@ -17,6 +14,11 @@ export interface CreateReservationProps {
   createdAt: Date;
 }
 
+export interface RestoreReservationProps extends CreateReservationProps {
+  status: ReservationStatus;
+  cancelledAt: Date | null;
+}
+
 export const RESERVATION_ERROR_CODES = {
   INVALID_USER_ID: 'INVALID_USER_ID',
   INVALID_RESOURCE_ID: 'INVALID_RESOURCE_ID',
@@ -26,10 +28,10 @@ export const RESERVATION_ERROR_CODES = {
   RESERVATION_ALREADY_CANCELLED: 'RESERVATION_ALREADY_CANCELLED',
   CANCELLATION_DEADLINE_PASSED: 'CANCELLATION_DEADLINE_PASSED',
   CANCELLATION_BEFORE_CREATION: 'CANCELLATION_BEFORE_CREATION',
+  CANCELLATION_STATE_MISMATCH: 'CANCELLATION_STATE_MISMATCH',
 } as const;
 
-export type ReservationErrorCode =
-  (typeof RESERVATION_ERROR_CODES)[keyof typeof RESERVATION_ERROR_CODES];
+export type ReservationErrorCode = (typeof RESERVATION_ERROR_CODES)[keyof typeof RESERVATION_ERROR_CODES];
 
 export class ReservationDomainError extends Error {
   constructor(
@@ -89,6 +91,89 @@ export class Reservation {
       props.snapshot,
       createdAtMilliseconds,
     );
+  }
+
+  static restore(props: RestoreReservationProps) : Reservation {
+    const userId = props.userId.trim();
+    const resourceId = props.resourceId.trim();
+
+    if (!userId) {
+      throw new ReservationDomainError(
+        RESERVATION_ERROR_CODES.INVALID_USER_ID,
+        'Reservation user ID cannot be empty.',
+      );
+    }
+
+    if (!resourceId) {
+      throw new ReservationDomainError(
+        RESERVATION_ERROR_CODES.INVALID_RESOURCE_ID,
+        'Reservation resource ID cannot be empty.',
+      );
+    }
+
+    const createdAtMilliseconds = props.createdAt.getTime();
+
+    if (!Number.isFinite(createdAtMilliseconds)) {
+      throw new ReservationDomainError(
+        RESERVATION_ERROR_CODES.INVALID_CREATED_AT,
+        'Reservation creation date must be valid.',
+      );
+    }
+
+    let cancelledAtMilliseconds: number | null = null;
+
+    if (props.cancelledAt !== null) {
+      cancelledAtMilliseconds = props.cancelledAt.getTime();
+
+      if (!Number.isFinite(cancelledAtMilliseconds)) {
+        throw new ReservationDomainError(
+          RESERVATION_ERROR_CODES.INVALID_CANCELLATION_TIME,
+          'Cancellation date must be valid.',
+        );
+      }
+
+      if (cancelledAtMilliseconds < createdAtMilliseconds) {
+        throw new ReservationDomainError(
+          RESERVATION_ERROR_CODES.CANCELLATION_BEFORE_CREATION,
+          'Reservation cannot be cancelled before it was created.',
+        );
+      }
+    }
+
+    const isCancelled = props.status === RESERVATION_STATUS.CANCELLED;
+
+    if (isCancelled !== (cancelledAtMilliseconds !== null)) {
+      throw new ReservationDomainError(
+        RESERVATION_ERROR_CODES.CANCELLATION_STATE_MISMATCH,
+        'Reservation status and cancellation date are inconsistent.',
+      );
+    }
+
+    if (cancelledAtMilliseconds !== null) {
+      const latestAllowedCancellationTime =
+        props.period.startAt.getTime() - MINIMUM_CANCELLATION_NOTICE_MS;
+
+      if (cancelledAtMilliseconds > latestAllowedCancellationTime) {
+        throw new ReservationDomainError(
+          RESERVATION_ERROR_CODES.CANCELLATION_DEADLINE_PASSED,
+          'Reservation cancellation does not respect the 15-minute notice.',
+        );
+      }
+    }
+
+    const reservation = new Reservation(
+      props.id,
+      userId,
+      resourceId,
+      props.period,
+      props.snapshot,
+      createdAtMilliseconds,
+    );
+
+    reservation.statusValue = props.status;
+    reservation.cancelledAtMilliseconds = cancelledAtMilliseconds;
+
+    return reservation;
   }
 
   cancel(requesterUserId: string, cancelledAt: Date): void {
